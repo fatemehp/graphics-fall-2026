@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape the Dark Room</title>
+<style>
+:root{--navy:#102a43;--slate:#5b677a;--acc:#2563eb;--bd:#d9dee8;--bg:#f5f7fb;--red:#dc2626;--grn:#16a34a;--amb:#d97706}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:26px;margin:4px 0 2px}
+.sub{color:var(--slate);margin:0 0 10px}
+.cap{color:var(--slate);font-size:13px;margin:5px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.tab{border:1px solid var(--bd);background:#fff;border-radius:999px;padding:9px 16px;font:inherit;cursor:pointer;color:var(--navy)}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab.done::after{content:" ✓";color:var(--grn);font-weight:700}.tab.on.done::after{color:#fff}
+.grp{font-size:13px;color:var(--slate);margin:0 2px 0 8px;text-transform:uppercase;letter-spacing:.06em;align-self:center}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.stk{position:sticky;top:0;z-index:5;padding:8px}.stk h2{display:none}}
+@media(max-width:700px){.hidem{display:none}}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{font-size:19px;margin:0 0 6px}
+.card h3{font-size:16px;margin:0 0 6px}
+canvas{display:block;width:100%;background:#0c1220;border:1px solid var(--bd);border-radius:10px;touch-action:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+button.b{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--bd);background:#fff;cursor:pointer;color:var(--navy);min-height:40px}
+button.b.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.msg{min-height:22px;margin:6px 0;font-weight:600}
+.msg.ok{color:var(--grn)}.msg.info{color:var(--slate);font-weight:500}
+.box{background:#f1f5fb;border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin:6px 0 0;font-size:14px}
+.why{background:#eaf7ee;border:1px solid #b7e1c3;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:700;font-size:13px}
+.pill.g{background:#d5f0de;color:#166534}.pill.r{background:#fbd5d5;color:#991b1b}
+input.num{width:150px;font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:8px}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+.step{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}
+.step button{font:inherit;font-size:14px;border:1px solid var(--bd);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--navy)}
+.step button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.step button.done::after{content:" ✓";color:var(--grn);font-weight:700}
+.step button.on.done::after{color:#86efac}
+.step button:disabled{opacity:.45;cursor:default}
+.cvw{position:relative}
+.ov{position:absolute;display:flex;gap:6px;flex-wrap:wrap}
+.ov button{font:inherit;font-size:13px;min-height:34px;padding:3px 10px;border-radius:10px;border:1px solid var(--bd);background:rgba(255,255,255,.93);cursor:pointer;color:var(--navy)}
+.pop{position:absolute;display:none;gap:6px;transform:translate(-50%,34px);z-index:3}
+.pop button{font:inherit;font-size:14px;min-height:38px;padding:4px 12px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.pop2{position:absolute;display:none;z-index:4;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:6px 8px;box-shadow:0 4px 14px rgba(16,42,67,.28);flex-direction:column;gap:5px;transform:translate(-50%,-100%)}
+.pop2 .t{font-size:12px;color:var(--slate);font-weight:600;white-space:nowrap}
+.pop2 .r{display:flex;gap:6px;align-items:center}
+.pop2 .tg{font:inherit;font-size:14px;min-height:38px;min-width:58px;border:1px solid var(--bd);border-radius:999px;background:#fff;cursor:pointer;color:var(--slate)}
+.pop2 .tg.on{background:#fde68a;border-color:#d97706;color:#78350f;font-weight:700}
+.pop2 .sw{width:36px;height:36px;border-radius:9px;border:2px solid #cbd5e1;padding:0;cursor:pointer}
+.pop2 .sw.on{border-color:#102a43;box-shadow:0 0 0 2px #fff inset}
+.sl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--slate);margin:4px 0}
+.sl input{flex:1}.sl b{color:var(--navy);min-width:48px;text-align:right;font-weight:600}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t td{border-bottom:1px solid var(--bd);padding:3px 4px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.show{opacity:.95}
+.modal{position:fixed;inset:0;background:rgba(16,42,67,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal .card{max-width:620px;max-height:90vh;overflow:auto;margin:0}
+.modal li{margin:4px 0}
+.code{letter-spacing:.25em;font-weight:700;font-size:18px}
+</style></head><body><div class="wrap">
+<h1>Escape the Dark Room</h1>
+<p class="sub">Seven locks, one door. Each lock opens only when the lighting is right. No timer. Your progress is saved in this browser.</p>
+<nav class="tabs" id="tabs"></nav>
+<p class="cap" style="margin:0 0 10px"><button class="b" id="bClear" style="min-height:0;padding:2px 10px;font-size:12px">Clear progress</button></p>
+<div id="stage"></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in(attrs||{})){const v=attrs[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+/* ---------- vectors ---------- */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]),norm=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+const f2=x=>(Math.abs(x)<.005?0:x).toFixed(2),deg=x=>Math.round(x*180/Math.PI);
+const fv=v=>'('+v.map(f2).join(', ')+')';
+const lerp=(a,b,t)=>a+(b-a)*t,sstep=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+function hash(i,j){const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)}
+/* ---------- seven-segment digits (carved, inked, painted and lit numbers) ---------- */
+const SEG=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcfgd'];
+function dseg(x,y,s){const[ax,ay,bx,by]=s,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?((x-ax)*dx+(y-ay)*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-ax-t*dx,y-ay-t*dy)}
+function segs(W,H){const x0=.2*W,x1=.8*W,yT=.1*H,yM=.5*H,yB=.9*H;return{a:[x0,yT,x1,yT],b:[x1,yT,x1,yM],c:[x1,yM,x1,yB],d:[x0,yB,x1,yB],e:[x0,yM,x0,yB],f:[x0,yT,x0,yM],g:[x0,yM,x1,yM]}}
+function segD(d,x,y,W,H){const S=segs(W,H);let m=1e9;for(const s of SEG[d])m=Math.min(m,dseg(x,y,S[s]));return m}
+/* ---------- room (metres): x right, y up, z toward the open front ---------- */
+const RW=6,RH=3,RD=5;
+const BOUNDS=[[.3,RW-.3],[.15,2.7],[.3,RD-.3]];
+const COLS={white:[1,1,1],red:[1,0,0],green:[0,1,0],blue:[0,0,1]};
+const CSS={white:'#ffffff',red:'#ef4444',green:'#22c55e',blue:'#3b82f6'};
+const CASE={x1:1.2,z0:3.3,z1:4.7,y1:2.7,m:.06};
+const FUSE={p:[0,1.625,1.125],n:[1,0,0],lo:.38,hi:.52,minR:1.0};
+const HEAVY={p:[0,1.125,4.0],n:[1,0,0],need:1.0};
+const STRIP=[[.75,0,.875],[3,0,.875],[5.25,0,.875]];
+const POSTER={p:[6,1.375,1.875],n:[-1,0,0]};
+const SLABC={p:[3,0,2.5]};
+const STAT={p:[1.45,.4,.12],n:[0,0,-1]};
+const LOCKS=[
+{key:'power',short:'Point Light',title:'Lock 1: Point Light'},
+{key:'slab',short:'Grazing Light',title:'Lock 2: Grazing Light'},
+{key:'poster',short:'Colour',title:'Lock 3: Colour by Channel'},
+{key:'safe',short:'Face Normal',title:'Lock 4: Face Normal'},
+{key:'strip',short:'Directional',title:'Lock 5: Directional Light'},
+{key:'heavy',short:'Two Lights',title:'Lock 6: Two Lights'},
+{key:'statue',short:'Ambient',title:'Lock 7: Ambient Light'},
+{key:'door',short:'Door',title:'The door'}];
+const LOCKOF=[1,2,3,4,6];
+const FOCUS=[{T:[0,1.5,1.5],yaw:1.0,pitch:.3,zoom:1.4},{T:[3,0,2.5],yaw:0,pitch:1.0,zoom:1.7},{T:[6,1.4,1.9],yaw:-1.15,pitch:.12,zoom:1.45},{T:[4.95,.35,3.35],yaw:.25,pitch:.4,zoom:2.8},{T:[3,.6,1.6],yaw:.5,pitch:.5,zoom:1.0},{T:[.4,1.0,3.9],yaw:1.25,pitch:.32,zoom:1.4},{T:[1.45,.7,.1],yaw:Math.PI,pitch:.22,zoom:1.9},{T:[6,1.1,4],yaw:-1.0,pitch:.18,zoom:1.4}];
+const WHOLE={T:[3,1.1,2.5],yaw:.35,pitch:.42,zoom:1};
+function setCam(o){G.cam={T:o.T.slice(),yaw:o.yaw,pitch:o.pitch,zoom:o.zoom}}
+/* ---------- game state ---------- */
+function freshLights(play){return{
+desk:{name:'Desk lamp',kind:'point',p:[.4,1.05,2.5],socket:[.4,.75,2.5],cord:1.6,I:1,col:'white',on:true,move:true},
+ceil:{name:'Ceiling light',kind:'point',p:[3,2.85,2.5],I:2,col:'white',on:play,move:false},
+floor:{name:'Floor lamp',kind:'point',p:[2.0,1.0,3.5],socket:[2.0,0,3.5],cord:1.8,I:1,col:'white',on:play,move:true},
+sun:{name:'Sun',kind:'dir',elev:40,az:35,H:play?.9:.22,col:'white',on:play}}}
+function freshState(play){const r=Math.random;const d=[0,0,0,0,0].map(()=>Math.floor(r()*10));
+return{play,blind:play?.82:.2,lights:freshLights(play),Ia:play?.03:0,solved:LOCKS.map(()=>false),ready:{},cur:0,digits:d,flips:{},hints:LOCKS.map(()=>0),
+cam:play?{T:WHOLE.T.slice(),yaw:WHOLE.yaw,pitch:WHOLE.pitch,zoom:1}:{T:FOCUS[0].T.slice(),yaw:FOCUS[0].yaw,pitch:FOCUS[0].pitch,zoom:FOCUS[0].zoom},sel:'desk',esc:false}}
+let G=null;const ST={escape:null,play:null};let MODE='escape';
+function avail(id){if(G.play)return true;const s=G.solved;return{desk:true,ceil:s[0],sun:s[3],floor:s[4]}[id]}
+const colOK=()=>G.play||G.solved[1];
+const ambOK=()=>G.play||G.solved[5];
+const cordOf=L=>G.play?(L.socket?9:null):(L===G.lights.desk&&G.solved[0]?4.0:L.cord);
+const blindOK=()=>G.play||G.solved[3];
+const blindPos=()=>[.05,1.0+1.25*G.blind,2.5];
+const syncSun=()=>{G.lights.sun.H=1.1*G.blind};
+const slotFound=i=>!G.play&&G.solved[LOCKOF[i]];
+/* ---------- scene ---------- */
+let FACES=[],LT=[];
+function pushQuad(P,base,extra){FACES.push(Object.assign({P,lt:-1},base,extra||{}))}
+function grid(o,eu,ev,nu,nv,base,fn){for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u0=i/nu,u1=(i+1)/nu,v0=j/nv,v1=(j+1)/nv;const pc=add(o,add(mul(eu,(u0+u1)/2),mul(ev,(v0+v1)/2)));const r=fn?fn(pc,(u0+u1)/2,(v0+v1)/2,i,j):{};if(r===null)continue;const P=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>add(o,add(mul(eu,u),mul(ev,v))));pushQuad(P,base,r)}}
+const inR=(a,b,r)=>a>r[0]+1e-6&&a<r[1]-1e-6&&b>r[2]+1e-6&&b<r[3]-1e-6;
+function box(x0,x1,y0,y1,z0,z1,base,opt){opt=opt||{};const sk=opt.skip||'',dx=x1-x0,dy=y1-y0,dz=z1-z0,n=v=>Math.max(1,Math.round(v/.25));
+const F=[['px',[x1,y0,z0],[0,0,dz],[0,dy,0],[1,0,0],n(dz),n(dy)],['nx',[x0,y0,z0],[0,0,dz],[0,dy,0],[-1,0,0],n(dz),n(dy)],['py',[x0,y1,z0],[dx,0,0],[0,0,dz],[0,1,0],n(dx),n(dz)],['pz',[x0,y0,z1],[dx,0,0],[0,dy,0],[0,0,1],n(dx),n(dy)],['nz',[x0,y0,z0],[dx,0,0],[0,dy,0],[0,0,-1],n(dx),n(dy)]];
+for(const[k,o,eu,ev,nn,nu,nv]of F){if(sk.includes(k))continue;const b=Object.assign({},base,{n:nn,gn:nn});const ov=opt[k];if(ov&&ov.custom){ov.custom(o,eu,ev,b);continue}grid(o,eu,ev,nu,nv,b,ov&&ov.fn)}}
+function sphere(c,r,nu,nv,base){for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a0=2*Math.PI*i/nu,a1=2*Math.PI*(i+1)/nu,b0=-Math.PI/2+Math.PI*j/nv,b1=-Math.PI/2+Math.PI*(j+1)/nv;const pt=(a,b)=>[c[0]+r*Math.cos(b)*Math.cos(a),c[1]+r*Math.sin(b),c[2]+r*Math.cos(b)*Math.sin(a)];const P=[pt(a0,b0),pt(a1,b0),pt(a1,b1),pt(a0,b1)];const cc=mul(P.reduce((x,y)=>add(x,y)),.25);const nn=norm(sub(cc,c));if(j===0||j===nv-1){}pushQuad([P[0],P[3],P[2],P[1]],base,{n:nn,gn:nn})}}
+function addLT(A,B,C,gn,name,k,albFn){const id=LT.length;let a=A,b=B,c=C;if(dot(cross(sub(b,a),sub(c,a)),gn)<0){[b,c]=[c,b]}const t={id,gn,name,k,albFn,base:[a,b,c]};LT.push(t);return t}
+function ltVerts(t){const rev=(G.flips[t.id]?1:0)^(t.rev0?1:0);const[a,b,c]=t.base;return rev?[a,c,b]:[a,b,c]}
+function ltNormal(t){const[a,b,c]=ltVerts(t);return norm(cross(sub(b,a),sub(c,a)))}
+function emitLT(t){const[a,b,c]=t.base,k=t.k,n=ltNormal(t),P=(i,j)=>add(a,add(mul(sub(b,a),i/k),mul(sub(c,a),j/k)));
+for(let i=0;i<k;i++)for(let j=0;j<k-i;j++){const tri=[[P(i,j),P(i+1,j),P(i,j+1)]];if(i+j<k-1)tri.push([P(i+1,j),P(i+1,j+1),P(i,j+1)]);for(const T of tri){const g=mul(add(add(T[0],T[1]),T[2]),1/3);FACES.push({P:T,n,gn:t.gn,alb:t.albFn(g,t),obj:'safe',name:t.name,lt:t.id})}}}
+function quadLT(q,gn,name,k,albFn){return[addLT(q[0],q[1],q[2],gn,name,k,albFn),addLT(q[0],q[2],q[3],gn,name,k,albFn)]}
+const outward=t=>dot(ltNormal(t),t.gn)>0;
+const flashAmt=i=>{const t=G.flash&&G.flash[i];return t?Math.max(0,1-(performance.now()-t)/1600):0};
+function build(){FACES=[];LT=[];const g=G,s=g.solved,play=g.play;
+const wall=[.80,.78,.74],trim=[.93,.92,.88],wood=[.45,.30,.19],woodL=[.58,.42,.27];
+const plank=i=>{const t=.9+.12*hash(i,7);return[.56*t,.42*t,.30*t]};
+const SLAB=[1.9,4.1,1.7,3.3],STR=[.5,5.5,.5,1.25];
+/* floor with a rug over the slab until the power is back */
+grid([0,0,0],[RW,0,0],[0,0,RD],24,20,{n:[0,1,0],gn:[0,1,0],obj:'floor',name:'Floor',cull:1},(p,u,v,i,j)=>{if(inR(p[0],p[2],SLAB)||inR(p[0],p[2],STR))return null;return{alb:plank(i*31+Math.floor(j/4))}});
+/* stone slab: the digit is carved as grooves; every groove side is tilted 15 degrees */
+const NU=66,NV=48,cu=2.2/NU,wS=.075,bev=.08,dep=bev*Math.tan(30*Math.PI/180);
+const hgt=(x,z)=>{const d=segD(g.digits[0],x-2.6,z-1.9,.8,1.2);return d<wS?-dep:d<wS+bev?-dep*(1-(d-wS)/bev):0};
+grid([1.9,0,1.7],[2.2,0,0],[0,0,1.6],NU,NV,{gn:[0,1,0],obj:'slab',name:'Stone slab',cull:1},(p,u,v,i,j)=>{if(!play&&!s[0])return{n:[0,1,0],name:'Rug',alb:(i+j)%12<6?[.55,.16,.14]:[.62,.22,.17]};const e=cu*.5,x=p[0],z=p[2];const hx=(hgt(x+e,z)-hgt(x-e,z))/(2*e),hz=(hgt(x,z+e)-hgt(x,z-e))/(2*e);const t=.6+.2*(hash(i,j)-.5);return{n:norm([-hx,1,-hz]),alb:[t,t*.99,t*.96]}});
+/* matte calibration strip */
+{const SB={n:[0,1,0],gn:[0,1,0],obj:'strip',name:'Calibration strip',cull:1},dd=g.digits[3],bg=()=>({alb:[.82,.83,.85]});
+grid([.5,0,.5],[2.3,0,0],[0,0,.75],23,3,SB,bg);
+grid([2.8,0,.5],[.4,0,0],[0,0,.75],16,30,SB,p=>({alb:segD(dd,p[0]-2.8,p[2]-.6,.4,.55)<.03?[.64,.65,.67]:[.82,.83,.85]}));
+grid([3.2,0,.5],[2.3,0,0],[0,0,.75],23,3,SB,bg)}
+/* ceiling, front wall */
+grid([0,RH,0],[RW,0,0],[0,0,RD],12,10,{n:[0,-1,0],gn:[0,-1,0],obj:'ceiling',name:'Ceiling',cull:1,alb:[.85,.85,.85]});
+grid([0,0,RD],[RW,0,0],[0,RH,0],12,6,{n:[0,0,-1],gn:[0,0,-1],obj:'wall',name:'Front wall',cull:1,alb:wall});
+/* back wall */
+grid([0,0,0],[RW,0,0],[0,RH,0],24,12,{n:[0,0,1],gn:[0,0,1],obj:'wall',name:'Back wall',cull:1,alb:wall});
+/* left wall: fuse sensor, window, sensor inside the glass case */
+const FS=[1.0,1.25,1.5,1.75],WIN=[1.75,3.25,1.0,2.25],HS=[3.875,4.125,1.0,1.25];
+grid([0,0,0],[0,0,RD],[0,RH,0],20,12,{n:[1,0,0],gn:[1,0,0],obj:'wall',name:'Left wall',cull:1,alb:wall},p=>inR(p[2],p[1],FS)||inR(p[2],p[1],WIN)||inR(p[2],p[1],HS)?null:{});
+grid([0,1.5,1.0],[0,0,.25],[0,.25,0],1,1,{n:[1,0,0],gn:[1,0,0],obj:'fuse',name:'Fuse box sensor',cull:1,alb:[.95,.95,.95]});
+grid([0,1.0,3.875],[0,0,.25],[0,.25,0],1,1,{n:[1,0,0],gn:[1,0,0],obj:'heavy',name:'Case sensor',cull:1,alb:[.95,.95,.95]});
+const open=play||s[3];
+grid([0,1.0,1.75],[0,0,1.5],[0,1.25,0],6,24,{n:[1,0,0],gn:[1,0,0],obj:'window',name:open?'Window (open, blind)':'Window shutter',cull:1},(p,u,v,i,j)=>open?{alb:[0,0,0],emisFn:()=>v>G.blind?(j%2?[.58,.53,.45]:[.52,.47,.4]):[.62+.2*v,.80+.1*v,1]}:{alb:(i+Math.floor(j/5))%2?[.42,.29,.18]:[.46,.32,.2]});
+/* right wall: poster, door, keypad */
+const PO=[1.25,2.5,.75,2.0],DR=[3.5,4.5,0,2.0],KP=[3.25,3.5,1.0,1.25];
+grid([RW,0,0],[0,0,RD],[0,RH,0],20,12,{n:[-1,0,0],gn:[-1,0,0],obj:'wall',name:'Right wall',cull:1,alb:wall},p=>inR(p[2],p[1],PO)||inR(p[2],p[1],DR)||inR(p[2],p[1],KP)?null:{});
+const dT=g.digits[1],fA=(dT+3)%10,fB=(dT+6)%10;
+grid([RW,.75,1.25],[0,0,1.25],[0,1.25,0],25,25,{n:[-1,0,0],gn:[-1,0,0],obj:'poster',name:'Noise poster',cull:1},(p,u,v,i,j)=>{const x=p[2]-1.25,y=2.0-p[1];
+const m=(d,ox,oy,W,H)=>segD(d,x-ox,y-oy,W,H)<.075?1:0;
+const ch=(mk,k)=>Math.min(.98,.1+.3*hash(i+40*k,j+40*k)+.55*mk);
+return{alb:[ch(m(dT,.25,.12,.75,1.0),0),ch(m(fA,.05,.2,.8,.95),1),ch(m(fB,.4,.05,.7,1.05),2)]}});
+const esc=g.esc;
+grid([RW,0,3.5],[0,0,1],[0,2,0],4,8,{n:[-1,0,0],gn:[-1,0,0],obj:'door',name:'Door',cull:1},(p,u,v,i,j)=>esc?{alb:[0,0,0],emis:[1,.98,.9]}:{alb:(i===0||i===3||j===7)?[.36,.24,.15]:[.48,.33,.21]});
+grid([RW,1.0,3.25],[0,0,.25],[0,.25,0],1,1,{n:[-1,0,0],gn:[-1,0,0],obj:'keypad',name:'Door keypad',cull:1,alb:[.9,.8,.35]});
+/* trim: skirting boards, window frame, door frame, poster frame */
+box(0,.02,0,.1,0,RD,{obj:'trim',name:'Skirting',alb:trim});box(0,RW,0,.1,0,.02,{obj:'trim',name:'Skirting',alb:trim});box(RW-.02,RW,0,.1,0,RD,{obj:'trim',name:'Skirting',alb:trim});
+box(0,.04,.96,1.0,1.7,3.3,{obj:'trim',name:'Window sill',alb:trim});box(0,.04,2.25,2.29,1.7,3.3,{obj:'trim',name:'Window frame',alb:trim});box(0,.04,1.0,2.29,1.7,1.75,{obj:'trim',name:'Window frame',alb:trim});box(0,.04,1.0,2.29,3.25,3.3,{obj:'trim',name:'Window frame',alb:trim});
+box(RW-.04,RW,0,2.05,3.45,3.5,{obj:'trim',name:'Door frame',alb:wood});box(RW-.04,RW,0,2.05,4.5,4.55,{obj:'trim',name:'Door frame',alb:wood});box(RW-.04,RW,2.0,2.05,3.45,4.55,{obj:'trim',name:'Door frame',alb:wood});box(RW-.05,RW,.95,1.0,3.55,3.62,{obj:'trim',name:'Door handle',alb:[.8,.7,.3]});
+box(RW-.03,RW,.72,.75,1.22,2.55,{obj:'trim',name:'Poster frame',alb:wood});box(RW-.03,RW,2.0,2.03,1.22,2.55,{obj:'trim',name:'Poster frame',alb:wood});box(RW-.03,RW,.72,2.03,1.22,1.25,{obj:'trim',name:'Poster frame',alb:wood});box(RW-.03,RW,.72,2.03,2.5,2.55,{obj:'trim',name:'Poster frame',alb:wood});
+/* desk under the window, with legs, drawers and a chair */
+box(.02,.72,.70,.75,1.9,3.1,{obj:'desk',name:'Desk top',alb:woodL});
+for(const[x,z]of[[.04,1.92],[.04,3.04],[.66,1.92],[.66,3.04]])box(x,x+.05,0,.70,z,z+.05,{obj:'desk',name:'Desk leg',alb:wood});
+box(.05,.70,.08,.70,2.55,3.05,{obj:'desk',name:'Drawers',alb:wood,},{px:{custom:(o,eu,ev,b)=>{grid(o,eu,ev,2,3,Object.assign({},b,{name:'Drawer'}),(p,u,v,i,j)=>({alb:(j===1)?[.62,.46,.3]:[.5,.34,.21]}));}}});
+box(.71,.72,.3,.34,2.7,2.9,{obj:'desk',name:'Drawer handle',alb:[.8,.7,.3]});
+box(.8,1.2,.42,.46,2.3,2.7,{obj:'chair',name:'Chair seat',alb:[.25,.35,.55]});for(const[x,z]of[[.82,2.32],[.82,2.64],[1.14,2.32],[1.14,2.64]])box(x,x+.04,0,.42,z,z+.04,{obj:'chair',name:'Chair leg',alb:wood});box(1.17,1.2,.46,.95,2.3,2.7,{obj:'chair',name:'Chair back',alb:[.25,.35,.55]});
+/* bookcase under the wall display */
+box(2.0,3.4,0,1.8,0,.04,{obj:'case',name:'Bookcase back',alb:wood,skip:'nz'});box(2.0,2.04,0,1.8,0,.35,{obj:'case',name:'Bookcase side',alb:wood});box(3.36,3.4,0,1.8,0,.35,{obj:'case',name:'Bookcase side',alb:wood});
+for(const y of[0,.55,1.05,1.5,1.76])box(2.0,3.4,y,y+.04,0,.35,{obj:'case',name:'Bookcase shelf',alb:woodL});
+const bk=[[.25,.7,.18],[.7,.3,.2],[.2,.5,.3],[.8,.7,.25],[.3,.3,.6],[.6,.5,.2]];let bx=2.08;for(let r=0;r<3;r++){const y0=[.04,.59,1.09][r];bx=2.08;for(let q=0;q<9;q++){const w=.07+.04*hash(q,r),hh=.28+.12*hash(r,q);box(bx,bx+w,y0,y0+hh,.04,.3,{obj:'books',name:'Books',alb:bk[(q+r)%6]},{skip:'py'});bx+=w+.012;if(bx>3.28)break}}
+/* statue: pedestal with the digit painted on its back, a body and a round head */
+box(1.2,1.7,0,.8,.12,.52,{obj:'statue',name:'Statue pedestal',alb:[.2,.2,.22]},{nz:{custom:(o,eu,ev,b)=>{b.name='Statue (back)';grid(o,eu,ev,10,16,b,(p)=>{const x=1.7-p[0]-.1,y=.72-p[1];return{alb:segD(g.digits[4],x,y,.3,.64)<.04?[.92,.76,.3]:[.2,.2,.22]}})}}});
+box(1.3,1.6,.8,1.15,.2,.44,{obj:'statue',name:'Statue body',alb:[.7,.7,.72]});sphere([1.45,1.33,.32],.17,16,10,{obj:'statue',name:'Statue head',alb:[.75,.75,.77]});
+/* safe: triangles with a vertex order; the display stays blank until all face outward */
+const X0=4.6,X1=5.3,Y1=.7,Z0=3.0,Z1=3.7,dg=g.digits[2];
+const dpix=p=>{const x=p[0]-X0-.14,y=Y1-p[1]-.07;return segD(dg,x,y,.42,.56)<.04};
+let showD=false;const disp=(p,t)=>showD?(dpix(p)?[.98,.82,.32]:[.08,.09,.1]):(t.id%2?[.62,.65,.7]:[.5,.53,.59]);const steel=(p,t)=>t.id%2?[.66,.69,.74]:[.54,.57,.63];
+const q=(u,v)=>[X0+u*(X1-X0),v*Y1,Z1];const front=[];
+for(const[u0,v0]of[[0,0],[.5,0],[.5,.5],[0,.5]])front.push(...quadLT([q(u0,v0),q(u0+.5,v0),q(u0+.5,v0+.5),q(u0,v0+.5)],[0,0,1],'Safe front',7,disp));
+quadLT([[X1,0,Z1],[X1,0,Z0],[X1,Y1,Z0],[X1,Y1,Z1]],[1,0,0],'Safe right side',3,steel);
+quadLT([[X0,0,Z0],[X0,0,Z1],[X0,Y1,Z1],[X0,Y1,Z0]],[-1,0,0],'Safe left side',3,steel);
+quadLT([[X0,Y1,Z1],[X1,Y1,Z1],[X1,Y1,Z0],[X0,Y1,Z0]],[0,1,0],'Safe top',3,steel);
+quadLT([[X1,0,Z0],[X0,0,Z0],[X0,Y1,Z0],[X1,Y1,Z0]],[0,0,-1],'Safe back',3,steel);
+const lit=t=>{let n=0;const[a,b,c]=t.base;for(let i=0;i<=12;i++)for(let j=0;j<=12-i;j++){const p=add(a,add(mul(sub(b,a),i/12),mul(sub(c,a),j/12)));if(dpix(p))n++}return n};
+front.map(t=>[lit(t),t]).sort((x,y)=>y[0]-x[0]).slice(0,3).forEach(([,t])=>t.rev0=true);
+showD=!!s[3]||LT.every(outward);g.safeShown=showD;
+LT.forEach(emitLT);
+/* glass case around the sensor */
+const cOpen=play||s[5];
+box(0,.05,0,.05,3.3,4.7,{obj:'vitrine',name:'Case frame',alb:[.3,.3,.32]},{skip:'nx'});
+box(1.15,1.2,0,2.7,3.3,3.36,{obj:'vitrine',name:'Case frame',alb:[.3,.3,.32]});box(1.15,1.2,0,2.7,4.64,4.7,{obj:'vitrine',name:'Case frame',alb:[.3,.3,.32]});box(1.15,1.2,2.64,2.7,3.3,4.7,{obj:'vitrine',name:'Case frame',alb:[.3,.3,.32]});box(1.15,1.2,0,.06,3.3,4.7,{obj:'vitrine',name:'Case frame',alb:[.3,.3,.32]});
+box(0,1.1,.68,.72,3.34,4.66,{obj:'vitrine',name:'Case shelf',alb:woodL});box(0,1.1,1.58,1.62,3.34,4.66,{obj:'vitrine',name:'Case shelf',alb:woodL});
+if(!cOpen){pushQuad([[1.2,0,3.3],[1.2,0,4.7],[1.2,2.7,4.7],[1.2,2.7,3.3]],{n:[1,0,0],gn:[1,0,0],obj:'glass',name:'Glass',glass:1});
+pushQuad([[0,0,3.3],[1.2,0,3.3],[1.2,2.7,3.3],[0,2.7,3.3]],{n:[0,0,-1],gn:[0,0,-1],obj:'glass',name:'Glass',glass:1});
+pushQuad([[1.2,0,4.7],[0,0,4.7],[0,2.7,4.7],[1.2,2.7,4.7]],{n:[0,0,1],gn:[0,0,1],obj:'glass',name:'Glass',glass:1});
+pushQuad([[0,2.7,3.3],[1.2,2.7,3.3],[1.2,2.7,4.7],[0,2.7,4.7]],{n:[0,1,0],gn:[0,1,0],obj:'glass',name:'Glass',glass:1})}
+for(const F of FACES){F.c=mul(F.P.reduce((a,b)=>add(a,b)),1/F.P.length)}}
+/* ---------- lighting: exactly the lecture's model ---------- */
+function sunL(L){const e=L.elev*Math.PI/180,a=L.az*Math.PI/180;return[-Math.cos(e)*Math.cos(a),Math.sin(e),Math.cos(e)*Math.sin(a)]}
+function finFade(){return G.fin?Math.max(0,1-G.fin.t/1.2):1}
+function active(){const o=[];const f=finFade();for(const id in G.lights){const L=G.lights[id];if(!avail(id)||!L.on)continue;o.push(Object.assign({id},L,{I:(L.I||0)*f,H:(L.H||0)*f}))}
+if(G.fin){const r=sstep((G.fin.t-1.0)/4.2);o.push({id:'door',name:'Daylight',kind:'point',p:[6.5,.4+1.3*r,4.0],I:9*r,col:'white',on:true})}return o}
+function irr(p,n,lights){const E=[0,0,0],parts=[];for(const L of lights){let l,r=null,s;const c=COLS[L.col];if(L.kind==='point'){const d=sub(L.p,p);r=len(d);l=mul(d,1/r);s=L.I/(r*r)}else{l=sunL(L);s=L.H}const nl=dot(n,l),k=Math.max(0,nl)*s;const e=c.map(x=>x*k);for(let i=0;i<3;i++)E[i]+=e[i];parts.push({L,r,nl,th:Math.acos(Math.max(-1,Math.min(1,nl))),E:e})}return{E,parts}}
+const mean=e=>(e[0]+e[1]+e[2])/3;
+function shade(F,lights,Ia){if(F.emisFn)return F.emisFn();if(F.emis)return F.emis;const{E}=irr(F.c,F.n,lights);return F.alb.map((R,i)=>R*Ia+R/Math.PI*E[i])}
+const toByte=L=>Math.round(255*Math.min(1,Math.pow(Math.max(0,Math.PI*1.25*L),1/2.2)));
+/* ---------- camera ---------- */
+let CW=640,CH=470;
+function camera(){const k=G.cam,T=k.T,D=9.6/k.zoom,cp=Math.cos(k.pitch);const C=add(T,[D*Math.sin(k.yaw)*cp,D*Math.sin(k.pitch),D*Math.cos(k.yaw)*cp]);const f=norm(sub(T,C)),r=norm(cross(f,[0,1,0])),u=cross(r,f);return{C,f,r,u,F:1.22*CW*(CW<500?1.12:1)}}
+function proj(cam,p){const d=sub(p,cam.C),z=dot(d,cam.f);return[CW/2+cam.F*dot(d,cam.r)/z,CH/2-cam.F*dot(d,cam.u)/z,z]}
+function ray(cam,sx,sy){return norm(add(cam.f,add(mul(cam.r,(sx-CW/2)/cam.F),mul(cam.u,-(sy-CH/2)/cam.F))))}
+/* ---------- view ---------- */
+let cv,ctx,drawn=[],pick=null,popEl,popL,raf=0,UI={},RT=0;const HOLD={k:-1,t:0,to:0};
+const narrow=()=>CW<500;
+function setupCanvas(){const dpr=Math.min(window.devicePixelRatio||1,2);cv.width=CW*dpr;cv.height=CH*dpr;ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0)}
+function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+function bulbR(cam,P){return Math.max(narrow()?11:8,Math.min(18,cam.F*.075/P[2]))}
+function sunArrows(){const L=G.lights.sun,l=sunL(L),o=[];for(const off of[-.45,0,.45]){const w=[0,1.62,2.5+off];o.push({a:add(w,mul(l,2.2)),b:w})}return o}
+function draw(){const c=ctx,cam=camera(),lights=active(),Ia=ambOK()?G.Ia:0;
+c.fillStyle='#0c1220';c.fillRect(0,0,CW,CH);
+const items=[];for(const F of FACES){const vc=sub(cam.C,F.c);if(dot(F.gn,vc)<=0)continue;const S=F.P.map(p=>proj(cam,p));if(S.some(s=>s[2]<.15))continue;items.push({F,S,d:dot(vc,vc)})}
+items.sort((a,b)=>b.d-a.d);drawn=items;
+for(const it of items){if(it.F.glass){c.fillStyle='rgba(150,205,235,.16)';c.strokeStyle='rgba(190,225,245,.28)';c.lineWidth=1;c.beginPath();it.S.forEach((s,i)=>i?c.lineTo(s[0],s[1]):c.moveTo(s[0],s[1]));c.closePath();c.fill();c.stroke();continue}
+const L=shade(it.F,lights,Ia);const col='rgb('+toByte(L[0])+','+toByte(L[1])+','+toByte(L[2])+')';c.fillStyle=col;c.strokeStyle=col;c.lineWidth=.7;c.beginPath();it.S.forEach((s,i)=>i?c.lineTo(s[0],s[1]):c.moveTo(s[0],s[1]));c.closePath();c.fill();c.stroke()}
+if(pick&&pick.lt>=0&&LT[pick.lt]){const t=LT[pick.lt],V3=ltVerts(t),S=V3.map(p=>proj(cam,p));c.strokeStyle='#f59e0b';c.lineWidth=3;c.beginPath();S.forEach((s,i)=>i?c.lineTo(s[0],s[1]):c.moveTo(s[0],s[1]));c.closePath();c.stroke();
+const gc=mul(add(add(V3[0],V3[1]),V3[2]),1/3),n=ltNormal(t);arrow3(cam,gc,add(gc,mul(n,.45)),'#f59e0b','n');
+['A','B','C'].forEach((nm,i)=>{const s=S[i],cc=proj(cam,gc);const dx=s[0]-cc[0],dy=s[1]-cc[1],l=Math.hypot(dx,dy)||1;tag(s[0]-dx/l*16,s[1]-dy/l*16,nm,'#f59e0b')})}
+/* meters for the current lock */
+const lk=G.play?-1:G.cur;
+if(lk===0)meter(cam,FUSE.p,FUSE.n,lights,'E');
+if(lk===4)STRIP.forEach(p=>meter(cam,p,[0,1,0],lights,''));
+if(lk===5)meter(cam,HEAVY.p,HEAVY.n,lights,'E');
+if(lk===1){const t=Math.tan(30*Math.PI/180),a=slabC(lights);const P=proj(cam,[3,.02,2.5]);if(P[2]>.2)tag(P[0],P[1]-16,'x '+Math.round(100*a.Cx)+'%   z '+Math.round(100*a.Cz)+'%','#fde68a')}
+if(lk===3||G.play){for(const t of LT){const V3=ltVerts(t),gc=mul(add(add(V3[0],V3[1]),V3[2]),1/3);if(dot(t.gn,sub(cam.C,gc))<=0)continue;const P=proj(cam,gc);if(P[2]<.2)continue;const n=ltNormal(t),toward=dot(n,sub(cam.C,gc))>0,ok=outward(t),col=ok?'#22c55e':'#ef4444',r=narrow()?9:8;c.beginPath();c.arc(P[0],P[1],r,0,7);c.fillStyle='rgba(15,23,42,.85)';c.fill();c.strokeStyle=col;c.lineWidth=2;c.stroke();if(toward){c.beginPath();c.arc(P[0],P[1],2.6,0,7);c.fillStyle=col;c.fill()}else{c.beginPath();c.moveTo(P[0]-4,P[1]-4);c.lineTo(P[0]+4,P[1]+4);c.moveTo(P[0]+4,P[1]-4);c.lineTo(P[0]-4,P[1]+4);c.stroke()}}
+for(const t of LT){if(!G.flips[t.id])continue;const S=ltVerts(t).map(q=>proj(cam,q));if(S.some(q=>q[2]<.2))continue;c.strokeStyle='#f59e0b';c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();S.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.stroke();c.setLineDash([])}
+{const n=LT.filter(outward).length,P=proj(cam,[5.0,.72,3.35]);if(P[2]>.2)tag(P[0],P[1]-16,n+' of '+LT.length+' face outward',n===LT.length?'#86efac':'#fde68a')}}
+if(lk===6){const e1=mean(irr(STAT.p,STAT.n,lights).E),e2=mean(irr(SLABC.p,[0,1,0],lights).E);const Lp=.92*(Ia+e1/Math.PI),Lr=.6*(Ia+e2/Math.PI);const A=proj(cam,add(STAT.p,[0,0,-.02])),B=proj(cam,SLABC.p);if(A[2]>.2)tag(A[0],A[1]-8,'back L = '+Lp.toFixed(3),'#fde68a');if(B[2]>.2)tag(B[0],B[1]-8,'lit floor L = '+Lr.toFixed(3),'#fde68a')}
+if(lk===2){const E=irr(POSTER.p,POSTER.n,lights).E,sm=E[0]+E[1]+E[2];const P=proj(cam,add(POSTER.p,[-.05,.65,0]));if(P[2]>.2)tag(P[0],P[1],'red share '+(sm>0?Math.round(100*E[0]/sm):0)+'%','#fde68a')}
+/* lights: arms, shades, bulbs, drop lines, handles; the sun arrows */
+const f=finFade();
+for(const id in G.lights){if(!avail(id))continue;const L=G.lights[id];
+if(L.kind==='dir'){const arr=sunArrows();arr.forEach((a,i)=>arrow3(cam,a.a,a.b,L.on?'#fbbf24':'#64748b',i===1?(G.sel==='sun'?'Sun (directional)':''):''));if(G.sel==='sun'){const P=proj(cam,arr[1].a);if(P[2]>.2){c.beginPath();c.arc(P[0],P[1],13,0,7);c.strokeStyle='#f59e0b';c.lineWidth=3;c.stroke()}}continue}
+const P=proj(cam,L.p);if(P[2]<.2)continue;const rr=bulbR(cam,P);
+if(L.socket){const Sk=proj(cam,L.socket);c.strokeStyle='#475569';c.lineWidth=Math.max(3,rr*.5);c.lineCap='round';c.beginPath();c.moveTo(Sk[0],Sk[1]);c.lineTo(P[0],P[1]);c.stroke();c.fillStyle='#334155';c.fillRect(Sk[0]-rr*.8,Sk[1]-3,rr*1.6,6)}
+else{const Sk=proj(cam,[L.p[0],3,L.p[2]]);c.strokeStyle='#475569';c.lineWidth=3;c.beginPath();c.moveTo(Sk[0],Sk[1]);c.lineTo(P[0],P[1]);c.stroke()}
+if(L.p[1]>.05){const D0=proj(cam,[L.p[0],0,L.p[2]]);c.strokeStyle='rgba(203,213,225,.55)';c.setLineDash([3,4]);c.lineWidth=1.2;c.beginPath();c.moveTo(P[0],P[1]);c.lineTo(D0[0],D0[1]);c.stroke();c.setLineDash([]);c.beginPath();c.ellipse(D0[0],D0[1],rr*.9,rr*.35,0,0,7);c.strokeStyle='rgba(203,213,225,.5)';c.stroke()}
+const sel=G.sel===id,on=L.on&&f>.05;
+c.fillStyle='#1f2937';c.beginPath();c.moveTo(P[0]-rr*.9,P[1]-rr*.55);c.lineTo(P[0]+rr*.9,P[1]-rr*.55);c.lineTo(P[0]+rr*1.5,P[1]-rr*1.9);c.lineTo(P[0]-rr*1.5,P[1]-rr*1.9);c.closePath();c.fill();
+c.beginPath();c.arc(P[0],P[1],sel?rr+2:rr,0,7);c.fillStyle=on?CSS[L.col]:'#64748b';c.fill();c.lineWidth=sel?3.5:2;c.strokeStyle=sel?'#f59e0b':'#0f172a';c.stroke();
+if(on){c.beginPath();c.arc(P[0],P[1],rr+7,0,7);c.strokeStyle=L.col==='white'?'rgba(254,240,138,.7)':CSS[L.col];c.lineWidth=2;c.stroke()}
+if(sel){tag(P[0],P[1]+rr+22,(id==='desk'&&!G.play&&G.cur===0)?L.name+' · '+len(sub(L.p,FUSE.p)).toFixed(2)+' m from sensor':L.name+' · '+(L.p[1]).toFixed(2)+' m','#f59e0b');if(L.move){const H=handlePos(cam,P,rr);c.beginPath();c.arc(H[0],H[1],handleR(),0,7);c.fillStyle='rgba(245,158,11,.95)';c.fill();c.strokeStyle='#0f172a';c.lineWidth=2;c.stroke();c.fillStyle='#0f172a';c.beginPath();c.moveTo(H[0],H[1]-8);c.lineTo(H[0]-6,H[1]-2);c.lineTo(H[0]+6,H[1]-2);c.closePath();c.fill();c.beginPath();c.moveTo(H[0],H[1]+8);c.lineTo(H[0]-6,H[1]+2);c.lineTo(H[0]+6,H[1]+2);c.closePath();c.fill()}}}
+if(blindOK()){const P=proj(cam,blindPos());if(P[2]>.2){const R=handleR()-2;c.beginPath();c.arc(P[0],P[1],R,0,7);c.fillStyle='rgba(255,255,255,.95)';c.fill();c.strokeStyle='#0f172a';c.lineWidth=2;c.stroke();c.fillStyle='#0f172a';c.beginPath();c.moveTo(P[0],P[1]-7);c.lineTo(P[0]-5,P[1]-2);c.lineTo(P[0]+5,P[1]-2);c.closePath();c.fill();c.beginPath();c.moveTo(P[0],P[1]+7);c.lineTo(P[0]-5,P[1]+2);c.lineTo(P[0]+5,P[1]+2);c.closePath();c.fill();if(G.play||G.cur===4||G.sel==='sun')tag(P[0],P[1]+R+14,'Blind · H = '+(1.1*G.blind).toFixed(2),'#fde68a')}}
+if(pick&&UI.read&&performance.now()-RT>100){RT=performance.now();renderReadout()}
+updateLive(lights,Ia);posPop()}
+function handleR(){return narrow()?16:13}
+function handlePos(cam,P,rr){return[P[0],P[1]-rr*1.9-handleR()-8]}
+function tag(x,y,t,col){const c=ctx;c.font='bold 13px Inter,system-ui,sans-serif';const w=c.measureText(t).width+10;c.fillStyle='rgba(15,23,42,.85)';c.fillRect(x-w/2,y-10,w,20);c.fillStyle=col||'#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y+.5)}
+function arrow3(cam,a,b,col,label){const A=proj(cam,a),B=proj(cam,b);if(A[2]<.2||B[2]<.2)return;const c=ctx;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke();const an=Math.atan2(B[1]-A[1],B[0]-A[0]);c.beginPath();c.moveTo(B[0],B[1]);c.lineTo(B[0]-11*Math.cos(an-.45),B[1]-11*Math.sin(an-.45));c.lineTo(B[0]-11*Math.cos(an+.45),B[1]-11*Math.sin(an+.45));c.closePath();c.fill();if(label)tag(A[0],A[1]-14,label,col)}
+function slabC(lights){const t=Math.tan(30*Math.PI/180),N=[[t,1,0],[-t,1,0],[0,1,t],[0,1,-t]].map(norm);const E=N.map(n=>mean(irr(SLABC.p,n,lights).E));const c=(a,b)=>a+b>1e-9?Math.abs(a-b)/(a+b):0;return{E,Cx:c(E[0],E[1]),Cz:c(E[2],E[3]),mx:Math.max(...E)}}
+function meter(cam,p,n,lights,pre){const P=proj(cam,add(p,mul(n,.02)));if(P[2]<.2)return;const E=mean(irr(p,n,lights).E);tag(P[0],P[1]-18,(pre?pre+' = ':'')+E.toFixed(2),'#fde68a');ctx.beginPath();ctx.arc(P[0],P[1],4,0,7);ctx.fillStyle='#fde68a';ctx.fill()}
+/* ---------- picking and dragging ---------- */
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*CW/r.width,(e.clientY-r.top)*CH/r.height]}
+const HR=()=>Math.max(16,26*CW/cv.getBoundingClientRect().width);
+function inPoly(p,S){let ins=false;for(let i=0,j=S.length-1;i<S.length;j=i++){const a=S[i],b=S[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins}
+function dseg2(p,A,B){const dx=B[0]-A[0],dy=B[1]-A[1],L=dx*dx+dy*dy;let t=L?((p[0]-A[0])*dx+(p[1]-A[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-A[0]-t*dx,p[1]-A[1]-t*dy)}
+function hitLight(p){const cam=camera(),hr=HR();let best=null,bd=hr;for(const id in G.lights){const L=G.lights[id];if(!avail(id)||L.kind!=='point')continue;const P=proj(cam,L.p);if(P[2]<.2)continue;const d=Math.hypot(p[0]-P[0],p[1]-P[1]);if(d<bd){bd=d;best=id}}return best}
+function hitHandle(p){const id=G.sel;if(!id||!avail(id))return false;const L=G.lights[id];if(L.kind!=='point'||!L.move)return false;const cam=camera(),P=proj(cam,L.p);if(P[2]<.2)return false;const H=handlePos(cam,P,bulbR(cam,P));return Math.hypot(p[0]-H[0],p[1]-H[1])<=Math.max(handleR()+6,HR()*.9)}
+function hitBlind(p){if(!blindOK())return false;const cam=camera(),P=proj(cam,blindPos());if(P[2]<.2)return false;return Math.hypot(p[0]-P[0],p[1]-P[1])<=Math.max(handleR()+6,HR()*.9)}
+function hitSun(p){if(!avail('sun'))return false;const cam=camera(),hr=HR()*.8;for(const a of sunArrows()){const A=proj(cam,a.a),B=proj(cam,a.b);if(A[2]>.2&&B[2]>.2&&dseg2(p,A,B)<hr)return true}return false}
+function pushOut(L){const C=CASE,m=C.m;if(L.p[0]<C.x1+m&&L.p[2]>C.z0-m&&L.p[2]<C.z1+m&&L.p[1]<C.y1){const d=[C.x1+m-L.p[0],L.p[2]-(C.z0-m),(C.z1+m)-L.p[2]];const k=d.indexOf(Math.min(...d));if(k===0)L.p[0]=C.x1+m;else if(k===1)L.p[2]=C.z0-m;else L.p[2]=C.z1+m}}
+function constrain(L){const B=BOUNDS;for(let it=0;it<4;it++){for(let k=0;k<3;k++)L.p[k]=Math.max(B[k][0],Math.min(B[k][1],L.p[k]));const cd=cordOf(L);if(cd&&L.socket){const d=sub(L.p,L.socket),l=len(d);if(l>cd)L.p=add(L.socket,mul(d,cd/l))}pushOut(L)}}
+function dragXZ(id,p){const L=G.lights[id],cam=camera(),d=ray(cam,p[0],p[1]);let q;if(Math.abs(d[1])>.09){const t=(L.p[1]-cam.C[1])/d[1];if(t<=0)return;q=add(cam.C,mul(d,t));L.p=[q[0],L.p[1],q[2]]}else{const t=dot(sub(L.p,cam.C),cam.f)/dot(d,cam.f);q=add(cam.C,mul(d,t));L.p=[q[0],q[1],q[2]]}constrain(L)}
+function setSunTip(p){const L=G.lights.sun,cam=camera(),arr=sunArrows()[1],d=ray(cam,p[0],p[1]),t=dot(sub(arr.a,cam.C),cam.f)/dot(d,cam.f);if(!(t>0))return;const tip=add(cam.C,mul(d,t)),v=sub(tip,arr.b);if(len(v)<.3)return;const l=norm(v);if(l[1]<.17)l[1]=.17;if(l[0]>-.1)l[0]=-.1;if(l[2]<0)l[2]=0;const n=norm(l);const e=Math.asin(n[1]),a=Math.atan2(n[2],-n[0]);L.elev=Math.max(10,Math.min(80,e*180/Math.PI));L.az=Math.max(0,Math.min(80,a*180/Math.PI))}
+function bind(){const ptr=new Map();let g=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);ptr.set(e.pointerId,p);if(G.fin)G.fin.cancel=true;if(ptr.size>=2){g={m:'two',d0:null,z0:G.cam.zoom,moved:true};return}
+if(hitHandle(p)){g={m:'ly',p,moved:false,id:G.sel,y0:G.lights[G.sel].p[1],last:p};closePop();return}
+if(hitBlind(p)){g={m:'blind',p,moved:false,last:p};closePop();return}
+const lid=hitLight(p);if(lid){g={m:'light',id:lid,p,moved:false};G.sel=lid;if(popL.dataset.id!==lid)closePop();req();return}
+if(hitSun(p)){g={m:'sun',p,moved:false};G.sel='sun';req();return}
+closePop();g={m:'cam',p,moved:false,y:G.cam.yaw,pi:G.cam.pitch}});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=pos(e);ptr.set(e.pointerId,p);if(!g)return;
+if(g.m==='two'&&ptr.size>=2){const[a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(g.d0==null){g.d0=d;g.z0=G.cam.zoom}G.cam.zoom=Math.max(.6,Math.min(2.6,g.z0*d/g.d0));req();return}
+const dx=p[0]-g.p[0],dy=p[1]-g.p[1];if(!g.moved&&Math.hypot(dx,dy)>5){g.moved=true;closePop()}if(!g.moved)return;
+if(g.m==='light'){dragXZ(g.id,p);req()}
+else if(g.m==='ly'){const L=G.lights[g.id],cam=camera(),P=proj(cam,L.p);const dyw=-(p[1]-g.last[1])*P[2]/cam.F/Math.max(.35,cam.u[1]);L.p[1]+=dyw;g.last=p;constrain(L);req()}
+else if(g.m==='blind'){const cam=camera(),P=proj(cam,blindPos());const dyw=-(p[1]-g.last[1])*P[2]/cam.F/Math.max(.35,cam.u[1]);G.blind=Math.max(.02,Math.min(1,G.blind+dyw/1.25));syncSun();g.last=p;renderPop();req()}
+else if(g.m==='sun'){setSunTip(p);req()}
+else if(g.m==='cam'){G.cam.yaw=g.y-dx*.01;G.cam.pitch=Math.max(-.2,Math.min(1.45,g.pi+dy*.008));req()}});
+const up=e=>{const p=pos(e);const was=ptr.size===1&&g&&!g.moved;ptr.delete(e.pointerId);const gg=g;if(!ptr.size)g=null;if(!gg)return;
+if(was&&gg.m==='cam')tap(p);else if(was&&gg.m==='light')openPop(gg.id);else if(was&&gg.m==='sun')openPop('sun');
+if(gg.moved)save()};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);g=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();G.cam.zoom=Math.max(.6,Math.min(2.6,G.cam.zoom*(e.deltaY<0?1.1:1/1.1)));req()},{passive:false})}
+function tap(p){let hit=null;for(let i=drawn.length-1;i>=0;i--){const F=drawn[i].F;if(F.glass)continue;if(inPoly(p,drawn[i].S)){hit=drawn[i];break}}
+if(!hit){pick=null;popEl.style.display='none';renderReadout();req();return}
+const F=hit.F;
+pick={F,lt:F.lt,at:p};
+if(F.lt>=0&&(G.play||G.cur===3||G.solved[3])){popEl.style.display='flex';const r=cv.getBoundingClientRect();popEl.style.left=(p[0]*r.width/CW)+'px';popEl.style.top=(p[1]*r.height/CH)+'px'}else popEl.style.display='none';
+renderReadout();req()}
+function flipPicked(){if(!pick||pick.lt<0)return;const id=pick.lt;G.flips[id]=!G.flips[id];build();pick.F=FACES.find(x=>x.lt===id)||pick.F;toast('B and C swapped: n now points the other way');renderReadout();save();req()}
+/* ---------- light popover ---------- */
+function closePop(){if(popL){popL.style.display='none';popL.dataset.id=''}}
+function openPop(id){if(!avail(id))return;G.sel=id;popL.dataset.id=id;renderPop();popL.style.display='flex';posPop();req()}
+function renderPop(){const id=popL.dataset.id;if(!id)return;const L=G.lights[id];popL.innerHTML='';
+popL.append(h('div',{class:'t'},L.name+(L.kind==='dir'?' · directional light · H = '+L.H.toFixed(2):' · point light')));
+const r=h('div',{class:'r'},h('button',{class:'tg'+(L.on?' on':''),onclick:e=>{e.stopPropagation();L.on=!L.on;rebuildLightUI();save();req()}},L.on?'On':'Off'));
+if(colOK())Object.keys(COLS).forEach(k=>r.append(h('button',{class:'sw'+(L.col===k?' on':''),title:k,style:'background:'+CSS[k],onclick:e=>{e.stopPropagation();L.col=k;rebuildLightUI();save();req()}})));popL.append(r)}
+function posPop(){if(!popL||popL.style.display==='none')return;const id=popL.dataset.id;if(!id)return;const cam=camera(),L=G.lights[id];let P;if(L.kind==='dir'){P=proj(cam,sunArrows()[1].a)}else P=proj(cam,L.p);if(P[2]<.2)return;const r=cv.getBoundingClientRect(),w=popL.offsetWidth||200,hh=popL.offsetHeight||80;let x=P[0]*r.width/CW,y=(P[1]-26)*r.height/CH;x=Math.max(w/2+4,Math.min(r.width-w/2-4,x));y=Math.max(hh+4,Math.min(r.height-4,y));popL.style.left=x+'px';popL.style.top=y+'px'}
+function rebuildLightUI(){renderPop();renderStrength();renderReadout()}
+/* ---------- side panel ---------- */
+function readoutHTML(F){const n=F.n,lights=active(),{E,parts}=irr(F.c,n,lights),Ia=ambOK()?G.Ia:0;
+let s='<b>'+F.name+'</b><br>n = '+fv(n);
+if(F.lt>=0){const V3=ltVerts(LT[F.lt]);s+='<br>Triangle: A = '+fv(V3[0])+', B = '+fv(V3[1])+', C = '+fv(V3[2])+'<br>n = (B − A) × (C − A), normalized<br>n points '+(outward(LT[F.lt])?'<b style="color:#16a34a">outward</b>':'<b style="color:#dc2626">inward</b>')+' (relative to the safe)'}
+if(F.obj==='poster')s+='<div style="margin-top:6px">'+['Red','Green','Blue'].map((nm,i)=>'<div style="display:flex;align-items:center;gap:6px;font-size:12px"><span style="width:46px">R<sub>'+nm[0].toLowerCase()+'</sub></span><span style="display:inline-block;height:9px;width:'+Math.round(F.alb[i]*120)+'px;background:'+['#ef4444','#22c55e','#3b82f6'][i]+'"></span>'+f2(F.alb[i])+'</div>').join('')+'</div>';
+s+='<table class="t" style="margin-top:6px">';
+for(const q of parts){const L=q.L,one=L.col==='white';const Ev=one?f2(q.E[0]):fv(q.E);s+='<tr><td>'+L.name+'</td><td>'+(q.r!=null?'r = '+f2(q.r)+' m, ':'')+'θ = '+deg(q.th)+'°'+(q.nl<0?' (behind)':'')+'</td><td>E = '+Ev+'</td></tr>'}
+if(!parts.length)s+='<tr><td colspan="3">No light is on.</td></tr>';
+s+='</table>Total E = '+(E[0]===E[1]&&E[1]===E[2]?f2(E[0]):fv(E));
+if(F.emisFn||F.emis)return s+'<br>(this surface gives off its own light)';
+s+='<br>R = '+fv(F.alb)+(Ia?' , k<sub>a</sub>I<sub>a</sub> = '+fv(F.alb.map(R=>R*Ia)):'');
+s+='<br>L<sub>r</sub> = '+(Ia?'k<sub>a</sub>I<sub>a</sub> + ':'')+'(R/π) E = '+fv(F.alb.map((R,i)=>R*Ia+R/Math.PI*E[i]));return s}
+function renderReadout(){if(!UI.read)return;UI.read.innerHTML=pick?readoutHTML(pick.F):'<span style="color:var(--slate)">Tap any surface to measure it: its normal n, each light’s r, θ and E, and the reflected L<sub>r</sub>.</span>'}
+function slider(label,min,max,step,get,set,fmt){const v=h('b',{},fmt(get()));const inp=h('input',{type:'range',min,max,step,value:get()});inp.addEventListener('input',()=>{set(+inp.value);v.textContent=fmt(get());renderReadout();req()});inp.addEventListener('change',save);return h('div',{class:'sl'},label,inp,v)}
+function renderStrength(){if(!UI.strength)return;const box=UI.strength;box.innerHTML='';
+if(G.play){for(const id of['desk','ceil','floor']){const L=G.lights[id];box.append(slider(L.name+' I',.2,4,.1,()=>L.I,v=>{L.I=v},v=>v.toFixed(1)))}}
+if(ambOK()){const row=slider('',0,.15,.005,()=>G.Ia,v=>{G.Ia=v},v=>v.toFixed(3));row.firstChild.replaceWith(h('span',{html:'Ambient I<sub>a</sub>'}));box.append(row)}
+UI.strengthCard.style.display=box.children.length?'block':'none'}
+/* ---------- the locks ---------- */
+const TXT={
+power:{story:'The power is out. Only the battery desk lamp works, on a cord of 1.6 m. The fuse-box sensor on the left wall switches the power back on when its irradiance E is <b>between 0.38 and 0.52</b> and the lamp is <b>at least 1 m away</b> from it. Drag the bulb across the room, and the arrow above it up and down. The reading is on the sensor and in the box under the room.',
+hints:['The box shows r, cos θ and E. For this lamp E = cos θ / r², so E depends on two things at once.','Beyond 1 m, closer raises 1/r², but a lamp off to the side has a small cos θ. Different positions can give the same E.','Move the lamp a little at a time, and raise or lower it with the arrow. Watch which of r and cos θ changes.'],
+why:'E = I max(0, n·l) / r². Moving closer makes 1/r² larger, but approaching from the side makes cos θ smaller. The right spot balances the two factors.',reward:'Power is back: the ceiling light works, you found an extension cord (the desk lamp now reaches 4 m), and the rug is gone from the slab.'},
+slab:{story:'The rug is gone. A digit is carved into the stone slab, but the ceiling light shows blank stone. The groove walls slope 30° from flat, so each wall faces a little to one side. The scanner reads the digit when, along both x and z, the walls facing the lamp are lit and the walls facing away are dark: <b>contrast = (lit − dark)/(lit + dark) of at least 50% in each direction</b>. The reading is on the slab and in the box under the room.',
+hints:['Tap a groove wall: its normal n leans 30° from straight up. From straight above, cos 30° is the same for walls on either side.','A wall goes dark when θ is more than 90°. That happens when the lamp is lower above the slab than the wall’s 30° slope. The box shows the lamp’s elevation.','Turn the ceiling light off (tap its bulb). Put the desk lamp low, and off to the side in both x and z: horizontal strokes need light along z, vertical strokes need light along x.'],
+why:'The groove walls slope 30°, so their normals lean away from straight up. Light from above gives cos 30° on both sides: no contrast. Light skimming in low from one side gives the wall facing it a large cos θ, and the wall facing away θ above 90°, which clamps to 0. A lamp exactly in line with the slab shows only one stroke direction; a lamp off to the side in both directions shows both. Historians read worn inscriptions with raking light.',reward:'The scanner reads the carving. You also found coloured bulbs: every light can now be white, red, green or blue.'},
+poster:{story:'A poster of coloured noise hangs on the right wall. Each colour channel of it hides a different pattern, and only one is the code digit. The decoder reads the poster when the light is <b>at least 95% red</b> (and bright enough). The reading is on the poster in the room.',
+hints:['Tap the poster: R has red, green and blue values, and the pattern in each channel is different.','L<sub>r</sub> = (R/π) E in each channel. If E has no green or blue, only the red channel of the poster reaches your eye.','Turn off every white light and use a red bulb only. Tap a bulb to change its colour.'],
+why:'Each channel is computed separately: L<sub>r,c</sub> = (R<sub>c</sub>/π) E<sub>c</sub> for red, green and blue. A red light has E<sub>g</sub> = E<sub>b</sub> = 0, so the green and blue channels of the reflected light are 0 whatever R<sub>g</sub> and R<sub>b</sub> are. You see the red channel only, and the other two patterns disappear.',reward:'The decoder reads the red channel.'},
+safe:{story:'A small safe has a blank display. Its surface is 16 triangles. A triangle with its vertex order reversed has its normal n pointing into the safe. The display shows its digit when <b>every triangle faces outward</b>. The marks show each normal: <b>⊙</b> points toward you, <b>⊗</b> away from you. Green means outward from the safe, red means inward. Tap a triangle to see A, B, C and n, and swap B and C on the wrong ones. Black alone is not enough to tell: a triangle also looks black when the lamp is behind it.',
+hints:['Look for a red mark. Tap that triangle and read A, B, C and whether n points outward or inward.','The sides, top and back are already correct. Only triangles on the front face can be wrong.','Swap B and C on red-marked triangles only. If you swap a green one it turns red: swap it again to undo, or press Reset triangles.'],
+why:'Reversed vertex order flips n = (B − A) × (C − A). Then n·l < 0 even when the light is in front, and max(0, n·l) = 0: the triangle is black. Moving the light tells a reversed triangle from one that only faces away.',reward:'The display lights up. Inside the safe is a key: the window shutter is open, and the sun shines in.'},
+strip:{story:'A long matte calibration strip lies on the floor by the back wall. A digit is painted on it, and you can read it only when the strip is lit evenly. Its three meters must <b>agree within 2% and each read at least 0.35</b>. You have the desk lamp, the ceiling light (point lights) and the sun (a directional light: the yellow arrows through the window; drag their tips to tilt it). Slide the blind on the window up and down (the white handle) to set the sun’s strength H. Tap a bulb or an arrow for its On/Off switch.',
+hints:['Can any lamp be the same distance from both ends of a 5 m strip?','A directional light has one l everywhere and no distance r.','Turn the lamps and the ceiling light off and use only the sun. Open the blind to raise H, and tilt the sun, until each meter reads at least 0.35.'],
+why:'For a point light, r and θ change along the strip, so E changes and the painted digit is lost in the gradient. The sun is a directional light: E = H max(0, n·l) is the same at every point with the same n, so the digit shows. (Our model has no shadows, so the sun lights the floor as if the wall were not there.)',reward:'The meters agree and the digit is readable. You found a floor lamp.'},
+heavy:{story:'The sensor inside the glass case on the left wall needs <b>E ≥ 1.0</b>. The case keeps every lamp at least about 1.2 m from the wall. The sun shines in through the window on that same wall, behind the sensor, so it adds 0. Move the lamps to the glass.',
+hints:['Tap the sensor to see how much each light adds.','Irradiances from different lights add: E = E₁ + E₂ + …','One lamp is not enough. Bring both lamps up to the glass, in front of the sensor, and keep the ceiling light on.'],
+why:'The irradiance from separate lights adds. Each light’s term is clamped on its own, so a light behind the surface adds 0: it never subtracts.',reward:'The case opens. Inside is an ambient dial, in the Ambient dial box below the room.'},
+statue:{story:'A digit is painted on the back of the statue, facing the wall. No lamp can get behind it. The scanner needs the painted back face to reach <b>L<sub>r</sub> ≥ 0.02</b>, and the lit floor tile (marked) must stay <b>at least 2.5 times brighter</b> than the back face. Use the ambient dial in the Ambient dial box.',
+hints:['Tap the back face of the statue: every lamp has θ above 90°, so each adds 0.','The ambient term is the same at every point, whatever n is. Turn the dial up.','Too much ambient flattens the picture: the floor tile must stay brighter than the back. Brighter lamps near the tile help.'],
+why:'Ambient adds k<sub>a</sub>I<sub>a</sub> everywhere, whatever the normal. It stands in for light that bounces off the walls, which in a real room would reach this back face. It is a constant: a hack, but a useful one. Too much of it flattens the picture.',reward:'The scanner reads the painted digit.'},
+door:{story:'Enter the five digits you found, in order: slab, poster, safe, strip, statue.'}};
+function solve(k){if(G.solved[k])return;G.solved[k]=true;const slot=LOCKOF.indexOf(k);if(slot>=0){G.flash=G.flash||{};G.flash[slot]=performance.now();flashLoop()}
+if(k===0)G.lights.ceil.on=true;if(k===3)G.lights.sun.on=true;if(k===4)G.lights.floor.on=false;
+build();toast('Unlocked: '+LOCKS[k].short);renderSteps();renderCard();rebuildLightUI();save();req()}
+function flashLoop(){const t0=performance.now();const f=()=>{req();if(performance.now()-t0<1700)requestAnimationFrame(f)};f()}
+function metric(k,lights,Ia){
+if(k===0){const r0=irr(FUSE.p,FUSE.n,lights),E=mean(r0.E),q=r0.parts.find(x=>x.L.id==='desk'),rr=q?q.r:0,inb=E>=FUSE.lo&&E<=FUSE.hi,far=q&&rr>=FUSE.minR;return{ok:inb&&far,html:'<span class="pill '+(inb?'g':'r')+'">E = '+E.toFixed(3)+'</span> needs 0.38 to 0.52 &nbsp;'+(q?'<span class="pill '+(far?'g':'r')+'">r = '+f2(rr)+' m</span> needs at least 1 m<br>1/r² = '+f2(1/(rr*rr))+', cos θ = '+f2(Math.max(0,q.nl))+', E = I cos θ / r²':'<br>The desk lamp is off.')}}
+if(k===1){const a=slabC(lights),ok=a.Cx>=.5&&a.Cz>=.5&&a.mx>=.15;return{ok,html:(()=>{const q=lights.find(l=>l.id==='desk');if(!q)return'';const d=sub(q.p,SLABC.p),h=Math.hypot(d[0],d[2]);return'Desk lamp: '+Math.round(Math.atan2(d[1],h)*180/Math.PI)+'° above the slab, walls slope 30°<br>'})()+'<span class="pill '+(a.Cx>=.5?'g':'r')+'">contrast along x '+Math.round(100*a.Cx)+'%</span> <span class="pill '+(a.Cz>=.5?'g':'r')+'">contrast along z '+Math.round(100*a.Cz)+'%</span> each needs at least 50% &nbsp;<span class="pill '+(a.mx>=.15?'g':'r')+'">brightest wall '+a.mx.toFixed(2)+'</span> needs at least 0.15'}}
+if(k===2){const E=irr(POSTER.p,POSTER.n,lights).E,sm=E[0]+E[1]+E[2],sh=sm>0?E[0]/sm:0;const ok=sh>=.95&&E[0]>=.08;return{ok,html:'<span class="pill '+(sh>=.95?'g':'r')+'">red share '+Math.round(100*sh)+'%</span> needs at least 95% &nbsp;<span class="pill '+(E[0]>=.08?'g':'r')+'">E<sub>r</sub> = '+E[0].toFixed(2)+'</span> needs at least 0.08'}}
+if(k===3){const n=LT.filter(outward).length;return{ok:n===LT.length,html:'<span class="pill '+(n===LT.length?'g':'r')+'">'+n+' of '+LT.length+'</span> triangles face outward'}}
+if(k===4){const v=STRIP.map(p=>mean(irr(p,[0,1,0],lights).E));const mx=Math.max(...v),mn=Math.min(...v),sp=mx>0?(mx-mn)/mx:1;return{ok:mn>=.35&&sp<=.02,html:'Meters: '+v.map(x=>x.toFixed(3)).join(', ')+'<br><span class="pill '+(mn>=.35?'g':'r')+'">lowest '+mn.toFixed(3)+'</span> at least 0.35 &nbsp;<span class="pill '+(sp<=.02?'g':'r')+'">spread '+(100*sp).toFixed(1)+'%</span> at most 2%'}}
+if(k===5){const r=irr(HEAVY.p,HEAVY.n,lights),E=mean(r.E);return{ok:E>=HEAVY.need,html:'<span class="pill '+(E>=HEAVY.need?'g':'r')+'">E = '+E.toFixed(3)+'</span> needs at least 1.0<br>'+r.parts.map(q=>q.L.name+': '+mean(q.E).toFixed(3)+(q.nl<0?' (behind)':'')).join(' · ')}}
+if(k===6){const e1=mean(irr(STAT.p,STAT.n,lights).E),e2=mean(irr(SLABC.p,[0,1,0],lights).E);const Lp=.92*(Ia+e1/Math.PI),Lr=.6*(Ia+e2/Math.PI),ra=Lp>1e-9?Lr/Lp:0;const ok=Lp>=.02&&ra>=2.5;return{ok,html:'<span class="pill '+(Lp>=.02?'g':'r')+'">back face L<sub>r</sub> = '+Lp.toFixed(3)+'</span> needs at least 0.02 &nbsp;<span class="pill '+(ra>=2.5?'g':'r')+'">floor '+(Lp>0?ra.toFixed(1):'–')+'× brighter</span> needs at least 2.5×'}}
+return null}
+function updateLive(lights,Ia){if(!UI.live)return;if(G.play||G.fin){UI.live.style.display='none';return}const k=G.cur;if(k===7||G.solved[k]){UI.live.style.display='none';return}
+const m=metric(k,lights,Ia);if(!m){UI.live.style.display='none';return}UI.live.innerHTML=m.html;UI.live.style.display='block';
+if(m.ok){UI.live.innerHTML+=' <span class="cap">hold it steady…</span>';if(HOLD.k!==k){HOLD.k=k;HOLD.t=performance.now();clearTimeout(HOLD.to);HOLD.to=setTimeout(req,560)}else if(performance.now()-HOLD.t>=500&&!G.autoSolving){G.autoSolving=true;setTimeout(()=>{G.autoSolving=false;if(!G.solved[k]&&G.cur===k)solve(k)},0)}}else{HOLD.k=-1;clearTimeout(HOLD.to)}}
+function goLock(i){HOLD.k=-1;G.cur=i;setCam(FOCUS[i]);pick=null;popEl.style.display='none';closePop();if(i===1&&!G.solved[1]&&!G.ready.slab){G.ready.slab=true;const d=G.lights.desk;d.p=[3,1.2,2.5];constrain(d)}if(i===3&&!G.solved[3]&&!G.ready.safe){G.ready.safe=true;const d=G.lights.desk;d.p=[3.9,.5,4.1];constrain(d)}renderSteps();renderCard();renderReadout();save();req()}
+function renderSteps(){if(!UI.steps)return;UI.steps.innerHTML='';LOCKS.forEach((L,i)=>{const open=i===0||G.solved[i-1]||G.solved[i];UI.steps.append(h('button',{class:(i===G.cur?'on ':'')+(G.solved[i]?'done':''),disabled:open?null:true,onclick:()=>goLock(i)},(open?'':'🔒 ')+(i<7?(i+1)+' ':'')+L.short))})}
+function codeStrip(){const d=[0,1,2,3,4].map(i=>slotFound(i)?G.digits[i]:'·').join(' ');return h('div',{class:'box',html:'Code so far: <span class="code">'+d+'</span><div class="cap" style="margin:2px 0 0">slab · poster · safe · strip · statue</div>'})}
+const OBJ=['Goal: fuse sensor E between 0.38 and 0.52, lamp at least 1 m from it.','Goal: make the carved digit readable: contrast of at least 50% along x and along z.','Goal: light the poster with at least 95% red light.','Goal: make all 16 triangles of the safe face outward.','Goal: three strip meters within 2% of each other, each at least 0.35.','Goal: the glass-case sensor reads E of at least 1.0.','Goal: statue back face L_r of at least 0.02, floor tile at least 2.5 times brighter.','Goal: enter the five digits to open the door.'];
+function renderCard(){const c=UI.card;if(!c)return;c.innerHTML='';const k=G.cur,L=LOCKS[k],t=TXT[L.key];if(UI.obj)UI.obj.textContent=(G.solved[k]?'✓ ':'')+OBJ[k];
+c.append(h('h3',{},L.title),h('p',{html:t.story,style:'margin:4px 0'}),codeStrip());
+const msg=h('div',{class:'msg'});
+if(k===7){if(!G.esc){const inp=h('input',{class:'num',inputmode:'numeric',maxlength:'5',placeholder:'5 digits'});const go=()=>{if(inp.value.trim()===G.digits.join('')){G.esc=true;G.solved[7]=true;save();renderSteps();renderCard();startFinale()}else{msg.className='msg';msg.style.color='var(--red)';msg.textContent='The door stays shut.'}};inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});c.append(h('div',{class:'row'},h('span',{},'Code:'),inp,h('button',{class:'b pri',onclick:go},'Open the door')))}else c.append(h('div',{class:'msg ok'},'The door is open. You escaped.'),h('button',{class:'b',onclick:escaped},'Show the summary'))}
+c.append(msg);
+if(k===3&&!G.solved[3])c.append(h('div',{class:'row'},h('button',{class:'b',onclick:()=>{G.flips={};build();pick=null;popEl.style.display='none';renderReadout();save();req()}},'Reset triangles')));
+if(G.solved[k]&&t.why){c.append(h('div',{class:'why',html:'<b>Why it worked.</b> '+t.why}));if(t.reward)c.append(h('div',{class:'msg ok'},t.reward));if(k<7)c.append(h('button',{class:'b pri',onclick:()=>goLock(k+1)},'Next lock →'))}
+if(t.hints&&!G.solved[k]){const hm=h('div',{class:'msg info'});const show=()=>{hm.innerHTML=t.hints.slice(0,G.hints[k]).map((x,i)=>(i+1)+'. '+x).join('<br>')};show();c.append(h('div',{class:'row'},h('button',{class:'b',onclick:()=>{G.hints[k]=Math.min(t.hints.length,G.hints[k]+1);show();save()}},'Hint')),hm)}
+req()}
+/* ---------- finale ---------- */
+function startFinale(){closePop();pick=null;build();G.fin={t0:performance.now(),t:0,cam0:JSON.parse(JSON.stringify(G.cam)),cancel:false,summary:false};finTick()}
+function finTick(){const F=G.fin;if(!F)return;const t=(performance.now()-F.t0)/1000;F.t=t;
+if(!F.cancel&&t>.6&&t<4.2){const e=sstep((t-.6)/3.6),a=F.cam0,b=FOCUS[7];G.cam={T:[0,1,2].map(i=>lerp(a.T[i],b.T[i],e)),yaw:lerp(a.yaw,b.yaw,e),pitch:lerp(a.pitch,b.pitch,e),zoom:lerp(a.zoom,b.zoom,e)}}
+UI.skip&&(UI.skip.style.display=F.summary?'none':'block');
+draw();if(t>6.4&&!F.summary){F.summary=true;escaped()}
+if(t<7.2)requestAnimationFrame(finTick);else{G.fin=null;UI.skip&&(UI.skip.style.display='none');req()}}
+function skipFinale(){if(!G.fin)return;G.fin.summary=true;G.fin=null;UI.skip.style.display='none';req();escaped()}
+function escaped(){const m=h('div',{class:'modal',onclick:e=>{if(e.target===m)m.remove()}},h('div',{class:'card'},h('h2',{},'You escaped!'),h('p',{},'Each lock used one idea from the lecture:'),h('ol',{html:[
+'<b>Power</b>: E = I max(0, n·l)/r². Distance and angle work together.',
+'<b>Slab</b>: at grazing angles a small tilt changes cos θ a lot; head-on it barely matters.',
+'<b>Poster</b>: colour is computed per channel. Red light keeps only R<sub>r</sub>.',
+'<b>Safe</b>: reversed vertex order flips n; max(0, n·l) turns the triangle black.',
+'<b>Strip</b>: a directional light gives the same E wherever n is the same; the blind sets its strength H.',
+'<b>Case</b>: lights add, and each one is clamped on its own.',
+'<b>Statue</b>: ambient adds k<sub>a</sub>I<sub>a</sub> everywhere, whatever n is.'].map(x=>'<li>'+x+'</li>').join('')}),h('p',{class:'cap'},'The Light Room tab has the same room with every light and control unlocked.'),h('div',{class:'row'},h('button',{class:'b pri',onclick:()=>{m.remove();ST.escape=freshState(false);show('escape')}},'Play again'),h('button',{class:'b',onclick:()=>m.remove()},'Close'))));document.body.append(m)}
+/* ---------- page ---------- */
+function mount(){const st=$('#stage');st.innerHTML='';const ph=window.innerWidth<700;CW=ph?380:640;CH=ph?(window.innerHeight<720?290:340):470;
+cv=h('canvas',{});setupCanvas();popEl=h('div',{class:'pop'},h('button',{onclick:e=>{e.stopPropagation();flipPicked()}},'Swap B and C'));popL=h('div',{class:'pop2'});
+const view=(n,f)=>h('button',{onclick:()=>{f();closePop();save();req()}},n);
+UI.skip=h('button',{style:'display:none;position:absolute;left:8px;bottom:8px;font:inherit;font-size:13px;min-height:34px;padding:3px 12px;border-radius:10px;border:1px solid var(--bd);background:rgba(255,255,255,.93);cursor:pointer;color:var(--navy)',onclick:skipFinale},'Skip');
+const wrap=h('div',{class:'cvw'},cv,popEl,popL,UI.skip,h('div',{class:'ov',style:'right:8px;bottom:8px;justify-content:flex-end'},G.play?null:view('Focus',()=>setCam(FOCUS[G.cur])),view('Room',()=>setCam(WHOLE)),view('Top',()=>setCam({T:[3,0,2.5],yaw:0,pitch:1.4,zoom:1.05}))));
+UI.live=h('div',{class:'box',style:'display:none'});
+UI.obj=G.play?null:h('div',{class:'box',style:'margin:0 0 8px;font-weight:600'});
+const left=h('div',{class:'card stk'},h('h2',{},G.play?'Light Room':'The dark room'),UI.obj,wrap,UI.live,h('div',{class:'cap hidem'},'Drag empty space to turn the room, pinch or scroll to zoom. Drag a bulb to move it, and the arrow above it to raise or lower it. Tap a bulb for its switch and colours. Tap a surface to measure it.'));
+UI.read=h('div',{class:'box',style:'margin-top:0'});UI.strength=h('div',{});UI.strengthCard=h('div',{class:'card'},h('h3',{},G.play?'Strength':'Ambient dial'),UI.strength);
+const right=h('div',{});
+if(!G.play){UI.steps=h('div',{class:'step'});UI.card=h('div',{});right.append(h('div',{class:'card'},UI.steps,UI.card))}else{UI.steps=null;UI.card=null;right.append(h('div',{class:'card'},h('h3',{},'Light Room'),h('p',{style:'margin:4px 0'},'Every light and control is unlocked and the lamps have no cords. Use the wall panel or tap a bulb for its switch and colours, drag the bulbs, the sun’s arrows and the blind handle on the window, and set the lamp strengths below. Tap a triangle of the safe to swap B and C and see its digit appear when all face outward.'),h('button',{class:'b',onclick:()=>{if(confirm('Reset the Light Room?')){ST.play=freshState(true);show('play')}}},'Reset room')))}
+right.append(UI.strengthCard,h('div',{class:'card'},h('h3',{},'Measure'),UI.read,
+h('details',{},h('summary',{},'Formulas and rules'),h('ul',{html:'<li>Point light: E = I max(0, n·l) / r², with r = ‖p<sub>L</sub> − p‖ and l = (p<sub>L</sub> − p)/r.</li><li>Directional light: E = H max(0, n·l), with the same l everywhere. The window blind sets H; it scales the light and casts no shadow.</li><li>Several lights: E = E₁ + E₂ + …, each clamped on its own.</li><li>Colour: R, E and L<sub>r</sub> have red, green and blue channels, each computed separately.</li><li>Reflected light: L<sub>r</sub> = k<sub>a</sub>I<sub>a</sub> + (R/π) E, with k<sub>a</sub> = R in this room.</li><li>Triangle normal: n = (B − A) × (C − A), normalized.</li><li>Brighter on screen means larger L<sub>r</sub>.</li><li>This model has no shadows: it never checks whether something blocks the light.</li></ul>'}))));
+st.append(h('div',{class:'grid'},left,right));
+bind();renderStrength();renderReadout();if(!G.play){renderSteps();renderCard()}refreshTabs();req()}
+function save(){clearTimeout(save.t);save.t=setTimeout(()=>{try{const strip=o=>JSON.parse(JSON.stringify(o,(k,v)=>k==='fin'||k==='flash'||k==='autoSolving'||k==='safeShown'?undefined:v));localStorage.setItem('escroom20v8',JSON.stringify({MODE,escape:strip(ST.escape),play:strip(ST.play)}))}catch(e){}},200)}
+function refreshTabs(){document.querySelectorAll('.tab').forEach(t=>{const m=t.dataset.m;t.className='tab'+(m===MODE?' on':'')+(m==='escape'&&ST.escape&&ST.escape.esc?' done':'')})}
+function show(m){MODE=m;G=ST[m];pick=null;build();mount();save()}
+(function start(){try{const o=JSON.parse(localStorage.getItem('escroom20v8')||'null');if(o&&o.escape&&o.play&&o.escape.lights&&o.escape.lights.sun&&o.escape.ready){ST.escape=o.escape;ST.play=o.play;MODE=o.MODE||'escape'}}catch(e){}
+if(!ST.escape)ST.escape=freshState(false);if(!ST.play)ST.play=freshState(true);
+const tabs=$('#tabs');tabs.append(h('span',{class:'grp'},'Activity'),h('button',{class:'tab','data-m':'escape',onclick:()=>show('escape')},'Escape the Dark Room'),h('span',{class:'grp'},'Playground'),h('button',{class:'tab','data-m':'play',onclick:()=>show('play')},'Light Room'));
+$('#bClear').onclick=()=>{if(confirm('Clear all progress on this page? You get new digits.')){try{localStorage.removeItem('escroom20v8')}catch(e){}location.reload()}};
+show(MODE);window.addEventListener('resize',()=>{const w=window.innerWidth<700?380:640;if(w!==CW)mount()})})();
+window.__LR={get G(){return G},solve,build,req,draw:()=>draw(),irr,active,FUSE,HEAVY,STRIP,POSTER,STAT,SLABC,get LT(){return LT},constrain,get FACES(){return FACES},camera,proj,metric,show,setCam,FOCUS,renderCard,rebuildLightUI,startFinale,get fin(){return G.fin}};
+</script></div></body></html>
