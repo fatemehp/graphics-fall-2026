@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shading Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0e1118;--panel:#161b26;--line:#2a3142;--ink:#e8ecf4;--dim:#9aa6bd;--accent:#4aa3ff;--amber:#ffb454;--red:#ff6b6b;--green:#5ad69a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,Segoe UI,Roboto,Arial,sans-serif}
+#app{display:grid;grid-template-columns:1fr 380px;grid-template-rows:auto 1fr auto;height:100vh}
+#formula{grid-column:1;grid-row:1;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);font-size:22px;white-space:nowrap;overflow:hidden}
+#formula .sub{font-size:15px;color:var(--dim);margin-top:2px;white-space:normal}
+#formula b{color:var(--accent)} #formula i{font-style:normal;color:var(--amber)}
+#stage{grid-column:1;grid-row:2;position:relative;min-height:200px}
+#cv{width:100%;height:100%;display:block;cursor:grab}
+#cv.drag{cursor:grabbing}
+#marker{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000;pointer-events:none;display:none}
+#hint{position:absolute;left:12px;top:10px;font-size:14px;color:var(--dim);background:rgba(14,17,24,.7);padding:4px 8px;border-radius:6px;pointer-events:none}
+#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;font-size:20px;color:var(--red)}
+#probe{grid-column:1;grid-row:3;border-top:1px solid var(--line);background:var(--panel);padding:10px 16px;height:38vh;min-height:230px;overflow:auto;font-size:16px}
+#probe table{border-collapse:collapse}
+#probe td,#probe th{padding:2px 12px 2px 0;text-align:left;font-weight:normal;vertical-align:top}
+#probe .mono,.mono{font-family:ui-monospace,Consolas,Menlo,monospace}
+.sw{display:inline-block;width:26px;height:16px;border:1px solid #fff4;vertical-align:-3px;margin-right:8px}
+tr.act td{color:var(--accent)} tr.act td:first-child{font-weight:bold}
+#side{grid-column:2;grid-row:1/4;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:8px 12px 20px}
+details{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:6px 10px;background:#121722}
+summary{cursor:pointer;font-weight:600;font-size:17px;padding:4px 0}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.row label{width:74px;color:var(--dim);flex:none}
+.row input[type=range]{flex:1}
+.row output{width:62px;text-align:right;font-family:ui-monospace,Consolas,monospace;flex:none}
+.seg{display:flex;gap:4px;margin:6px 0;flex-wrap:wrap}
+button{background:#1f2738;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:15px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:#04101f;border-color:var(--accent);font-weight:600}
+.seg button{flex:1;min-width:0}
+.note{font-size:14px;color:var(--dim);margin:4px 0}
+.note button{padding:2px 6px;font-size:13px}
+input[type=color]{width:46px;height:30px;border:1px solid var(--line);background:none;padding:0}
+.warn{color:var(--amber)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="formula"></div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="marker"></div>
+    <div id="hint">Click a surface to probe it &middot; drag to orbit &middot; wheel to zoom &middot; drag the bright dot to move the lamp &middot; keys: 1 2 3 method, B Blinn&ndash;Phong</div>
+    <div id="err"></div>
+  </div>
+  <div id="probe"></div>
+  <div id="side">
+    <details open><summary>Shading method</summary>
+      <div class="seg" id="mMethod">
+        <button data-v="0">Flat</button><button data-v="1">Gouraud</button><button data-v="2">Phong shading</button>
+      </div>
+      <div class="note">Highlight model</div>
+      <div class="seg" id="mModel"><button data-v="0">Phong</button><button data-v="1">Blinn&ndash;Phong</button></div>
+      <div class="row"><label>Mesh</label><input type="range" id="sMesh" min="1" max="6" step="1"><output id="oMesh"></output></div>
+      <div class="note" id="triCount"></div>
+    </details>
+    <details open><summary>Object and material</summary>
+      <div class="seg" id="mObj"></div>
+      <div class="row"><label>R red</label><input type="range" id="sRr" min="0" max="1" step="0.01"><output id="oRr"></output></div>
+      <div class="row"><label>R green</label><input type="range" id="sRg" min="0" max="1" step="0.01"><output id="oRg"></output></div>
+      <div class="row"><label>R blue</label><input type="range" id="sRb" min="0" max="1" step="0.01"><output id="oRb"></output></div>
+      <div class="row"><label>k<sub>s</sub> red</label><input type="range" id="sKr" min="0" max="1" step="0.01"><output id="oKr"></output></div>
+      <div class="row"><label>k<sub>s</sub> green</label><input type="range" id="sKg" min="0" max="1" step="0.01"><output id="oKg"></output></div>
+      <div class="row"><label>k<sub>s</sub> blue</label><input type="range" id="sKb" min="0" max="1" step="0.01"><output id="oKb"></output></div>
+      <div class="seg" id="mKs">
+        <button data-p="white">white</button><button data-p="gold">gold</button><button data-p="copper">copper</button><button data-p="none">none</button>
+      </div>
+      <div class="row"><label>n<sub>s</sub></label><input type="range" id="sNs" min="0" max="1000" step="1"><output id="oNs"></output></div>
+      <div class="note">Typical Blinn&ndash;Phong n<sub>s</sub>:
+        <button data-ns="10">10</button> eggshell
+        <button data-ns="100">100</button> mildly shiny
+        <button data-ns="1000">1000</button> glossy
+        <button data-ns="10000">10&#8239;000</button> near-mirror</div>
+    </details>
+    <details open><summary>Light intensity</summary>
+      <div class="row"><label>I</label><input type="range" id="sI" min="0" max="40" step="0.5"><output id="oI"></output></div>
+      <div class="row"><label>k<sub>a</sub>I<sub>a</sub></label><input type="range" id="sAmb" min="0" max="0.3" step="0.005"><output id="oAmb"></output></div>
+    </details>
+    <details open><summary>Setups</summary>
+      <div class="seg" style="flex-direction:column">
+        <button data-pre="facets">Facets on the pillar</button>
+        <button data-pre="table">Highlight on the polished table</button>
+        <button data-pre="vase">Shininess on the blue vase</button>
+        <button data-pre="reset">Reset everything</button>
+      </div>
+    </details>
+    <div class="note">Colours are shown exactly as L<sub>r</sub>, clamped to [0, 1], with no gamma correction. Not part of the textbook model: the room, the table and the vase are just a scene to test the formula in.</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- small vector / matrix helpers ---------- */
+const V={
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
+  sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+  mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]),
+  norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
+};
+function perspective(fovy,asp,n,f){const t=1/Math.tan(fovy/2);return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0];}
+function lookAt(e,c,u){const z=V.norm(V.sub(e,c)),x=V.norm(V.cross(u,z)),y=V.cross(z,x);
+  return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -V.dot(x,e),-V.dot(y,e),-V.dot(z,e),1];}
+function mmul(a,b){const o=new Array(16).fill(0);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
+
+/* ---------- state ---------- */
+const MESH_CELLS=[1,2,4,8,16,32], AROUND=[6,8,12,20,36,64], STACKS_P=[1,1,2,4,8,12], STACKS_V=[2,3,5,8,14,24];
+const OBJ_NAMES=["Floor","Wall","Table","Pillar","Vase"];
+function defaults(){return {
+  method:2, blinn:0, mesh:2,
+  sel:4, probe:null,
+  light:[0.6,2.0,1.2], I:14, amb:0.03,
+  az:18, el:24, dist:8.6,
+  mats:[
+   {R:[0.55,0.50,0.45],ks:[0.20,0.20,0.20],ns:30},
+   {R:[0.30,0.40,0.58],ks:[0.05,0.05,0.05],ns:10},
+   {R:[0.50,0.30,0.15],ks:[0.50,0.50,0.50],ns:100},
+   {R:[0.70,0.70,0.72],ks:[0.40,0.40,0.40],ns:60},
+   {R:[0.20,0.40,0.90],ks:[0.50,0.50,0.50],ns:10}
+  ]};}
+let S=defaults();
+const KS_PRESET={white:[0.5,0.5,0.5],gold:[1.0,0.78,0.34],copper:[0.95,0.64,0.54],none:[0,0,0]};
+
+/* ---------- geometry ---------- */
+let objs=[];
+function Obj(name){this.name=name;this.tris=[];}
+Obj.prototype.add=function(pa,na,pb,nb,pc,nc){
+  let fn=V.norm(V.cross(V.sub(pb,pa),V.sub(pc,pa)));
+  if(V.dot(fn,V.add(V.add(na,nb),nc))<0)fn=V.mul(fn,-1);
+  this.tris.push({p:[pa,pb,pc],n:[na,nb,nc],f:fn,c:V.mul(V.add(V.add(pa,pb),pc),1/3)});
+};
+function grid(o,origin,u,v,n,nu,nv){
+  const P=(i,j)=>V.add(origin,V.add(V.mul(u,i/nu),V.mul(v,j/nv)));
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
+    const a=P(i,j),b=P(i+1,j),c=P(i+1,j+1),d=P(i,j+1);
+    o.add(a,n,b,n,c,n);o.add(a,n,c,n,d,n);}
+}
+function cells(level,len){return Math.max(1,Math.round(MESH_CELLS[level-1]*len/8));}
+function buildScene(){
+  const L=S.mesh;objs=[];
+  let o=new Obj("Floor");grid(o,[-4,0,4],[8,0,0],[0,0,-8],[0,1,0],cells(L,8),cells(L,8));objs.push(o);
+  o=new Obj("Wall");grid(o,[-4,0,-4],[8,0,0],[0,3.2,0],[0,0,1],cells(L,8),cells(L,3.2));objs.push(o);
+  o=new Obj("Table");{const cx=1.2,cz=0.4,w=1.8,d=1.2,h=0.85;
+    grid(o,[cx-w/2,h,cz+d/2],[w,0,0],[0,0,-d],[0,1,0],cells(L,w),cells(L,d));
+    grid(o,[cx-w/2,0,cz+d/2],[w,0,0],[0,h,0],[0,0,1],cells(L,w),cells(L,h));
+    grid(o,[cx+w/2,0,cz+d/2],[0,0,-d],[0,h,0],[1,0,0],cells(L,d),cells(L,h));
+    grid(o,[cx-w/2,0,cz-d/2],[0,0,d],[0,h,0],[-1,0,0],cells(L,d),cells(L,h));
+    grid(o,[cx+w/2,0,cz-d/2],[-w,0,0],[0,h,0],[0,0,-1],cells(L,w),cells(L,h));}
+  objs.push(o);
+  o=new Obj("Pillar");{const S1=AROUND[L-1],K=STACKS_P[L-1],r=0.45,H=3.0,cx=-2.6,cz=-1.6;
+    const P=(i,j)=>{const a=2*Math.PI*i/S1;return [cx+r*Math.cos(a),H*j/K,cz+r*Math.sin(a)];};
+    const N=(i)=>{const a=2*Math.PI*i/S1;return [Math.cos(a),0,Math.sin(a)];};
+    for(let i=0;i<S1;i++)for(let j=0;j<K;j++){
+      o.add(P(i,j),N(i),P(i+1,j),N(i+1),P(i+1,j+1),N(i+1));
+      o.add(P(i,j),N(i),P(i+1,j+1),N(i+1),P(i,j+1),N(i));}}
+  objs.push(o);
+  o=new Obj("Vase");{const Sg=AROUND[L-1],K=STACKS_V[L-1],cx=1.2,cz=0.4,y0=0.85,Hh=0.8;
+    const rad=t=>0.09+0.19*Math.sin(Math.PI*Math.pow(t,0.85))+0.03*t;
+    const dr=t=>(rad(t+1e-4)-rad(t-1e-4))/2e-4;
+    const P=(i,j)=>{const a=2*Math.PI*i/Sg,t=j/K,r=rad(t);return [cx+r*Math.cos(a),y0+Hh*t,cz+r*Math.sin(a)];};
+    const N=(i,j)=>{const a=2*Math.PI*i/Sg,t=j/K;return V.norm([Hh*Math.cos(a),-dr(t),Hh*Math.sin(a)]);};
+    for(let i=0;i<Sg;i++)for(let j=0;j<K;j++){
+      o.add(P(i,j),N(i,j),P(i+1,j),N(i+1,j),P(i+1,j+1),N(i+1,j+1));
+      o.add(P(i,j),N(i,j),P(i+1,j+1),N(i+1,j+1),P(i,j+1),N(i,j+1));}}
+  objs.push(o);
+  document.getElementById("triCount").textContent=objs.reduce((s,q)=>s+q.tris.length,0)+" triangles in the room";
+}
+// lamp: small sphere (unlit)
+function lampTris(){const t=[],a=10,b=6;const P=(i,j)=>{const th=Math.PI*j/b,ph=2*Math.PI*i/a;return [Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph)];};
+  for(let i=0;i<a;i++)for(let j=0;j<b;j++){const A=P(i,j),B=P(i+1,j),C=P(i+1,j+1),D=P(i,j+1);t.push([A,B,C],[A,C,D]);}return t;}
+
+/* ---------- GLSL ---------- */
+const COMMON=`#version 300 es
+precision highp float;
+precision highp int;
+uniform vec3 uLight,uEye,uAmb,uR,uKs;
+uniform float uI,uNs;
+uniform int uBlinn;
+vec3 shade(vec3 p, vec3 n){
+  vec3 Lv=uLight-p; float r2=dot(Lv,Lv); vec3 l=normalize(Lv); vec3 v=normalize(uEye-p);
+  float E=uI*max(0.0,dot(n,l))/r2;
+  float c;
+  if(uBlinn==1){ vec3 h=normalize(l+v); c=max(0.0,dot(n,h)); }
+  else { vec3 m=2.0*dot(n,l)*n-l; c=max(0.0,dot(m,v)); }
+  float s=(c>0.0)?pow(c,uNs):0.0;
+  return uAmb+(uR/3.14159265+uKs*s)*E;
+}`;
+function vsrc(mode){return COMMON+`
+#define MODE ${mode}
+in vec3 aP,aN,aF,aC;
+uniform mat4 uVP;
+out vec3 vCol; out vec3 vP; out vec3 vN;
+void main(){
+#if MODE==3
+  gl_Position=uVP*vec4(aP*0.09+uLight,1.0); vCol=vec3(1.0,0.95,0.7);
+#else
+  gl_Position=uVP*vec4(aP,1.0);
+  #if MODE==0
+    vCol=shade(aC,aF);
+  #elif MODE==1
+    vCol=shade(aP,aN);
+  #else
+    vP=aP; vN=aN; vCol=vec3(0.0);
+  #endif
+#endif
+}`;}
+function fsrc(mode){return COMMON+`
+#define MODE ${mode}
+in vec3 vCol; in vec3 vP; in vec3 vN;
+out vec4 o;
+void main(){
+#if MODE==2
+  vec3 n=normalize(vN);
+  o=vec4(clamp(shade(vP,n),0.0,1.0),1.0);
+#else
+  o=vec4(clamp(vCol,0.0,1.0),1.0);
+#endif
+}`;}
+
+/* ---------- GL setup ---------- */
+const cv=document.getElementById("cv"),errEl=document.getElementById("err");
+const gl=cv.getContext("webgl2",{antialias:true});
+let progs=[],bufs=[],lampBuf=null,lampCount=0;
+function fail(m){errEl.style.display="flex";errEl.textContent=m;}
+function mk(mode){
+  const p=gl.createProgram();
+  for(const [t,src] of [[gl.VERTEX_SHADER,vsrc(mode)],[gl.FRAGMENT_SHADER,fsrc(mode)]]){
+    const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p,s);}
+  gl.bindAttribLocation(p,0,"aP");gl.bindAttribLocation(p,1,"aN");gl.bindAttribLocation(p,2,"aF");gl.bindAttribLocation(p,3,"aC");
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  const u={};for(const n of ["uVP","uLight","uEye","uAmb","uR","uKs","uI","uNs","uBlinn"])u[n]=gl.getUniformLocation(p,n);
+  return {p,u};
+}
+function uploadObj(o){
+  const a=[];for(const t of o.tris)for(let k=0;k<3;k++)a.push(...t.p[k],...t.n[k],...t.f,...t.c);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);
+  return {b,count:o.tris.length*3};
+}
+function bindLayout(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);for(let i=0;i<4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,48,i*12);}}
+function rebuildGL(){
+  buildScene();
+  for(const b of bufs)gl.deleteBuffer(b.b);
+  bufs=objs.map(uploadObj);
+  if(S.probe)repick();
+}
+function initGL(){
+  if(!gl){fail("This browser has no WebGL2. Open the file in a current Chrome, Edge or Firefox.");return false;}
+  try{progs=[mk(0),mk(1),mk(2),mk(3)];}catch(e){fail("Shader error: "+e.message);return false;}
+  const lt=lampTris(),a=[];for(const t of lt)for(const q of t)a.push(...q,0,0,0,0,0,0,0,0,0);
+  lampBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,lampBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);lampCount=lt.length*3;
+  gl.enable(gl.DEPTH_TEST);gl.clearColor(0.03,0.035,0.05,1);
+  return true;
+}
+
+/* ---------- camera ---------- */
+const TARGET=[0,1.0,0],FOV=45*Math.PI/180;
+function eyePos(){const az=S.az*Math.PI/180,el=S.el*Math.PI/180;
+  return [TARGET[0]+S.dist*Math.cos(el)*Math.sin(az),TARGET[1]+S.dist*Math.sin(el),TARGET[2]+S.dist*Math.cos(el)*Math.cos(az)];}
+function camMats(){const w=cv.width,h=cv.height,e=eyePos();
+  const view=lookAt(e,TARGET,[0,1,0]),proj=perspective(FOV,w/h,0.1,60);return {vp:mmul(proj,view),e,w,h};}
+function project(p){const {vp,w,h}=camMats();
+  const x=vp[0]*p[0]+vp[4]*p[1]+vp[8]*p[2]+vp[12],y=vp[1]*p[0]+vp[5]*p[1]+vp[9]*p[2]+vp[13],wq=vp[3]*p[0]+vp[7]*p[1]+vp[11]*p[2]+vp[15];
+  if(wq<=0)return null;return [(x/wq*0.5+0.5)*cv.clientWidth,(1-(y/wq*0.5+0.5))*cv.clientHeight];}
+function rayFromPixel(px,py){const e=eyePos(),f=V.norm(V.sub(TARGET,e)),r=V.norm(V.cross(f,[0,1,0])),u=V.cross(r,f);
+  const asp=cv.clientWidth/cv.clientHeight,t=Math.tan(FOV/2);
+  const nx=(px/cv.clientWidth*2-1)*t*asp,ny=(1-py/cv.clientHeight*2)*t;
+  return {o:e,d:V.norm(V.add(f,V.add(V.mul(r,nx),V.mul(u,ny)))),f};}
+
+/* ---------- drawing ---------- */
+function setGlobals(pr,vp){const U=pr.u;
+  gl.uniformMatrix4fv(U.uVP,false,vp);gl.uniform3fv(U.uLight,S.light);gl.uniform3fv(U.uEye,eyePos());
+  gl.uniform3f(U.uAmb,S.amb,S.amb,S.amb*1.2);gl.uniform1f(U.uI,S.I);gl.uniform1i(U.uBlinn,S.blinn);}
+function draw(){
+  if(!gl||!progs.length)return;
+  const dpr=window.devicePixelRatio||1,W=Math.max(2,Math.round(cv.clientWidth*dpr)),H=Math.max(2,Math.round(cv.clientHeight*dpr));
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const {vp}=camMats();
+  const pr=progs[S.method];gl.useProgram(pr.p);setGlobals(pr,vp);
+  objs.forEach((o,i)=>{const m=S.mats[i];
+    gl.uniform3fv(pr.u.uR,m.R);gl.uniform3fv(pr.u.uKs,m.ks);gl.uniform1f(pr.u.uNs,m.ns);
+    bindLayout(bufs[i].b);gl.drawArrays(gl.TRIANGLES,0,bufs[i].count);});
+  const pl=progs[3];gl.useProgram(pl.p);setGlobals(pl,vp);bindLayout(lampBuf);gl.drawArrays(gl.TRIANGLES,0,lampCount);
+  placeMarker();
+}
+
+/* ---------- JS copy of the shading function (for the probe) ---------- */
+function shadeJS(p,n,m){
+  const Lv=V.sub(S.light,p),r2=V.dot(Lv,Lv),l=V.norm(Lv),v=V.norm(V.sub(eyePos(),p));
+  const nl=Math.max(0,V.dot(n,l)),E=S.I*nl/r2;
+  let c,extra;
+  if(S.blinn){const h=V.norm(V.add(l,v));c=Math.max(0,V.dot(n,h));extra={h};}
+  else{const mm=V.sub(V.mul(n,2*V.dot(n,l)),l);c=Math.max(0,V.dot(mm,v));extra={m:mm};}
+  const s=c>0?Math.pow(c,m.ns):0,amb=[S.amb,S.amb,S.amb*1.2];
+  const col=[0,1,2].map(k=>amb[k]+(m.R[k]/Math.PI+m.ks[k]*s)*E);
+  return {col,E,nl,r2,r:Math.sqrt(r2),l,v,c,s,...extra};
+}
+
+/* ---------- picking ---------- */
+function intersect(o,d){let best=null;
+  objs.forEach((ob,oi)=>ob.tris.forEach((t,ti)=>{
+    const e1=V.sub(t.p[1],t.p[0]),e2=V.sub(t.p[2],t.p[0]),pv=V.cross(d,e2),det=V.dot(e1,pv);
+    if(Math.abs(det)<1e-9)return;const inv=1/det,tv=V.sub(o,t.p[0]),u=V.dot(tv,pv)*inv;if(u<0||u>1)return;
+    const qv=V.cross(tv,e1),v=V.dot(d,qv)*inv;if(v<0||u+v>1)return;const tt=V.dot(e2,qv)*inv;
+    if(tt>1e-4&&(!best||tt<best.t))best={t:tt,oi,ti,w:[1-u-v,u,v]};}));
+  return best;}
+function setProbeFromHit(h,o,d){S.probe={oi:h.oi,ti:h.ti,w:h.w,p:V.add(o,V.mul(d,h.t))};}
+function repick(){const e=eyePos(),d=V.norm(V.sub(S.probe.p,e)),h=intersect(e,d);if(h)setProbeFromHit(h,e,d);else S.probe=null;}
+function placeMarker(){const mk=document.getElementById("marker");
+  if(!S.probe){mk.style.display="none";return;}
+  const t=objs[S.probe.oi].tris[S.probe.ti],w=S.probe.w;
+  const p=V.add(V.add(V.mul(t.p[0],w[0]),V.mul(t.p[1],w[1])),V.mul(t.p[2],w[2]));S.probe.p=p;
+  const s=project(p);if(!s){mk.style.display="none";return;}
+  mk.style.display="block";mk.style.left=s[0]+"px";mk.style.top=s[1]+"px";}
+
+/* ---------- text panels ---------- */
+const f2=x=>(Math.abs(x)<0.005?0:x).toFixed(2),f3=x=>(Math.abs(x)<0.0005?0:x).toFixed(3);
+const vs=a=>"("+a.map(f2).join(", ")+")",cs=a=>"("+a.map(f3).join(", ")+")";
+const sw=c=>`<span class="sw" style="background:rgb(${c.map(x=>Math.round(255*Math.min(1,Math.max(0,x)))).join(",")})"></span>`;
+const METHODS=["Flat","Gouraud","Phong shading"];
+function formulaHTML(){
+  const m=S.mats[S.sel];
+  const term=S.blinn?"<b>n</b>&middot;<b>h</b>":"<b>m</b>&middot;<b>v</b>";
+  return `L<sub>r</sub> = k<sub>a</sub>I<sub>a</sub> + ( R/&pi; + k<sub>s</sub> max(0, ${term})<sup>n<sub>s</sub></sup> ) &middot; E &nbsp;&nbsp; <span style="font-size:17px;color:var(--dim)">E = I max(0, <b>n</b>&middot;<b>l</b>) / r&sup2;</span>
+  <div class="sub"><b>${m?OBJ_NAMES[S.sel]:""}</b>: R = <i>${cs(m.R)}</i> &nbsp; k<sub>s</sub> = <i>${cs(m.ks)}</i> &nbsp; n<sub>s</sub> = <i>${m.ns<100?m.ns.toFixed(1):Math.round(m.ns)}</i> &nbsp;|&nbsp; I = <i>${S.I}</i> &nbsp; k<sub>a</sub>I<sub>a</sub> = <i>${S.amb.toFixed(3)}</i> &nbsp;|&nbsp; ${S.blinn?"Blinn&ndash;Phong":"Phong"} highlight, ${METHODS[S.method]}</div>`;
+}
+function breakdown(res,n,m){
+  const hv=S.blinn?`h = (l+v)/&#8214;l+v&#8214; = ${vs(res.h)}<br>n&middot;h = ${f3(res.c)}`:`m = 2(n&middot;l)n &minus; l = ${vs(res.m)}<br>m&middot;v = ${f3(res.c)}`;
+  return `n = ${vs(n)} &nbsp; l = ${vs(res.l)} &nbsp; v = ${vs(res.v)} &nbsp; r = ${f2(res.r)}<br>
+  E = I max(0, n&middot;l)/r&sup2; = ${S.I} &times; ${f3(res.nl)} / ${f2(res.r2)} = <b>${f3(res.E)}</b><br>
+  ${hv}<br>
+  (${S.blinn?"n&middot;h":"m&middot;v"})<sup>n<sub>s</sub></sup> = ${f3(res.c)}<sup>${m.ns<100?m.ns.toFixed(1):Math.round(m.ns)}</sup> = <b>${res.s<0.0005&&res.s>0?res.s.toExponential(1):f3(res.s)}</b><br>
+  L<sub>r</sub> = ${cs([S.amb,S.amb,S.amb*1.2])} + (R/&pi; + k<sub>s</sub>&middot;${res.s<0.0005&&res.s>0?res.s.toExponential(1):f3(res.s)}) &times; ${f3(res.E)} = <b>${cs(res.col)}</b>`;
+}
+function probeHTML(){
+  if(!S.probe)return `<div style="font-size:18px;color:var(--dim);padding-top:30px">Click any surface in the room. This panel then shows the numbers behind its colour, for all three shading methods.</div>`;
+  const pr=S.probe,t=objs[pr.oi].tris[pr.ti],m=S.mats[pr.oi],w=pr.w;
+  const cf=shadeJS(t.c,t.f,m),cg=[0,1,2].map(i=>shadeJS(t.p[i],t.n[i],m));
+  const Cg=[0,1,2].map(k=>w[0]*cg[0].col[k]+w[1]*cg[1].col[k]+w[2]*cg[2].col[k]);
+  const nb=V.add(V.add(V.mul(t.n[0],w[0]),V.mul(t.n[1],w[1])),V.mul(t.n[2],w[2])),nl=V.len(nb),nn=V.norm(nb),cp=shadeJS(pr.p,nn,m);
+  const rows=[["Flat",cf.col,"face normal, once per triangle"],["Gouraud",Cg,"light the corners, blend the colours"],["Phong shading",cp.col,"blend the normals, normalise, light the point"]];
+  let det="";
+  if(S.method===0)det=`Evaluated once, at the triangle centre c = ${vs(t.c)}, with the face normal.<br>`+breakdown(cf,t.f,m);
+  else if(S.method===1)det=`Corners: C<sub>0</sub> = ${cs(cg[0].col)}, C<sub>1</sub> = ${cs(cg[1].col)}, C<sub>2</sub> = ${cs(cg[2].col)}<br>
+    weights (&alpha;, &beta;, &gamma;) = ${cs(w)} &nbsp; C = &alpha;C<sub>0</sub> + &beta;C<sub>1</sub> + &gamma;C<sub>2</sub> = <b>${cs(Cg)}</b>`;
+  else det=`blended normal &alpha;n<sub>0</sub>+&beta;n<sub>1</sub>+&gamma;n<sub>2</sub> has length <b>${f3(nl)}</b>, normalised below<br>`+breakdown(cp,nn,m);
+  return `<div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap">
+  <div><div style="color:var(--dim);margin-bottom:4px">${OBJ_NAMES[pr.oi]}, point p = ${vs(pr.p)}</div>
+  <table>${rows.map((r,i)=>`<tr class="${i===S.method?"act":""}"><td>${r[0]}</td><td class="mono">${sw(r[1])}${cs(r[1])}</td><td style="color:var(--dim);font-size:14px">${r[2]}</td></tr>`).join("")}</table></div>
+  <div class="mono" style="font-size:14.5px;line-height:1.5;max-width:760px"><div style="font-family:system-ui;color:var(--accent);margin-bottom:2px">${METHODS[S.method]}</div>${det}</div></div>`;
+}
+function refresh(){
+  document.getElementById("formula").innerHTML=formulaHTML();
+  document.getElementById("probe").innerHTML=probeHTML();
+}
+
+/* ---------- controls ---------- */
+const $=id=>document.getElementById(id);
+const nsFromPos=p=>Math.pow(10,p/250),posFromNs=n=>Math.round(Math.log10(Math.max(1,n))*250);
+const hex=c=>"#"+c.map(x=>Math.round(255*Math.min(1,Math.max(0,x))).toString(16).padStart(2,"0")).join("");
+const unhex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+function syncUI(){
+  document.querySelectorAll("#mMethod button").forEach(b=>b.classList.toggle("on",+b.dataset.v===S.method));
+  document.querySelectorAll("#mModel button").forEach(b=>b.classList.toggle("on",+b.dataset.v===S.blinn));
+  $("sMesh").value=S.mesh;$("oMesh").textContent=S.mesh;
+  document.querySelectorAll("#mObj button").forEach((b,i)=>b.classList.toggle("on",i===S.sel));
+  const m=S.mats[S.sel];
+  ["r","g","b"].forEach((c,i)=>{$("sR"+c).value=m.R[i];$("oR"+c).textContent=m.R[i].toFixed(2);});
+  ["r","g","b"].forEach((c,i)=>{$("sK"+c).value=m.ks[i];$("oK"+c).textContent=m.ks[i].toFixed(2);});
+  $("sNs").value=posFromNs(m.ns);$("oNs").textContent=m.ns<100?m.ns.toFixed(1):Math.round(m.ns);
+  $("sI").value=S.I;$("oI").textContent=S.I;$("sAmb").value=S.amb;$("oAmb").textContent=S.amb.toFixed(3);
+  refresh();
+}
+function init(){
+  OBJ_NAMES.forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{S.sel=i;syncUI();};$("mObj").appendChild(b);});
+  document.querySelectorAll("#mMethod button").forEach(b=>b.onclick=()=>{S.method=+b.dataset.v;syncUI();});
+  document.querySelectorAll("#mModel button").forEach(b=>b.onclick=()=>{S.blinn=+b.dataset.v;syncUI();});
+  $("sMesh").oninput=e=>{S.mesh=+e.target.value;rebuildGL();syncUI();};
+  ["r","g","b"].forEach((c,i)=>$("sR"+c).oninput=e=>{S.mats[S.sel].R[i]=+e.target.value;syncUI();});
+  ["r","g","b"].forEach((c,i)=>$("sK"+c).oninput=e=>{S.mats[S.sel].ks[i]=+e.target.value;syncUI();});
+  document.querySelectorAll("#mKs button").forEach(b=>b.onclick=()=>{S.mats[S.sel].ks=KS_PRESET[b.dataset.p].slice();syncUI();});
+  $("sNs").oninput=e=>{S.mats[S.sel].ns=nsFromPos(+e.target.value);syncUI();};
+  document.querySelectorAll("button[data-ns]").forEach(b=>b.onclick=()=>{S.mats[S.sel].ns=+b.dataset.ns;syncUI();});
+  $("sI").oninput=e=>{S.I=+e.target.value;syncUI();};
+  $("sAmb").oninput=e=>{S.amb=+e.target.value;syncUI();};
+  document.querySelectorAll("button[data-pre]").forEach(b=>b.onclick=()=>preset(b.dataset.pre));
+  addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;
+    if(e.key==="1"){S.method=0;syncUI();}else if(e.key==="2"){S.method=1;syncUI();}else if(e.key==="3"){S.method=2;syncUI();}
+    else if(e.key==="b"||e.key==="B"){S.blinn^=1;syncUI();}});
+  // canvas mouse
+  let down=null,mode=null,lampPlane=null;
+  cv.addEventListener("mousedown",e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    down={x,y,az:S.az,el:S.el,moved:false};
+    const ls=project(S.light);
+    if(ls&&Math.hypot(ls[0]-x,ls[1]-y)<22){mode="lamp";const ray=rayFromPixel(x,y);lampPlane={n:ray.f,d:V.dot(ray.f,S.light)};}
+    else mode="orbit";cv.classList.add("drag");});
+  addEventListener("mousemove",e=>{if(!down)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    if(Math.hypot(x-down.x,y-down.y)>4)down.moved=true;
+    if(mode==="orbit"&&down.moved){S.az=Math.max(-90,Math.min(90,down.az-(x-down.x)*0.3));S.el=Math.max(3,Math.min(80,down.el+(y-down.y)*0.3));syncUI();}
+    else if(mode==="lamp"){const ray=rayFromPixel(x,y),den=V.dot(lampPlane.n,ray.d);
+      if(Math.abs(den)>1e-4){const t=(lampPlane.d-V.dot(lampPlane.n,ray.o))/den,p=V.add(ray.o,V.mul(ray.d,t));
+        S.light=[Math.max(-4,Math.min(4,p[0])),Math.max(0.15,Math.min(3.5,p[1])),Math.max(-3.5,Math.min(4,p[2]))];syncUI();}}});
+  addEventListener("mouseup",e=>{if(!down)return;
+    if(!down.moved&&mode==="orbit"){const ray=rayFromPixel(down.x,down.y),h=intersect(ray.o,ray.d);
+      if(h){setProbeFromHit(h,ray.o,ray.d);S.sel=h.oi;}else S.probe=null;syncUI();}
+    down=null;cv.classList.remove("drag");});
+  cv.addEventListener("wheel",e=>{e.preventDefault();S.dist=Math.max(2.5,Math.min(14,S.dist*(e.deltaY>0?1.07:0.93)));syncUI();},{passive:false});
+}
+function preset(n){
+  if(n==="reset"){const keepProbe=null;S=defaults();S.probe=keepProbe;rebuildGL();syncUI();return;}
+  S.probe=null;
+  if(n==="facets"){S.mesh=2;S.method=0;S.sel=3;S.I=14;S.light=[-0.8,2.4,1.4];S.az=-20;S.el=16;S.dist=7.5;}
+  if(n==="table"){S.mesh=2;S.method=1;S.sel=2;S.mats[2].ns=100;S.I=14;S.light=[1.2,1.7,1.5];S.az=0;S.el=30;S.dist=6.5;}
+  if(n==="vase"){S.mesh=5;S.method=2;S.sel=4;S.I=14;S.light=[0.2,2.0,2.0];S.az=0;S.el=18;S.dist=4.2;}
+  rebuildGL();syncUI();
+}
+/* ---------- start ---------- */
+init();
+if(initGL()){rebuildGL();syncUI();
+  (function loop(){draw();requestAnimationFrame(loop);})();
+  window.__S=()=>S;window.__preset=preset;window.__setProbe=(x,y)=>{const r=rayFromPixel(x,y),h=intersect(r.o,r.d);if(h){setProbeFromHit(h,r.o,r.d);S.sel=h.oi;syncUI();}};
+}else syncUI();
+</script>
+</body>
+</html>
